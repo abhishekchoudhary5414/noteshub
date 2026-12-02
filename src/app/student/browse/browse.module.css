@@ -521,3 +521,15 @@
     margin: 0.5rem 0 0;
   }
 }
+
+@media (min-width: 768px) {
+  .filterOptions {
+    max-width: 1000px !important;
+    margin: 0.5rem auto 0 !important;
+  }
+
+  .resetBtn {
+    align-self: end;
+    margin-bottom: 0 !important;
+  }
+}
