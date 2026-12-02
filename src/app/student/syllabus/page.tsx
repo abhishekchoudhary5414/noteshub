@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { BreadcrumbSchema } from '@/components/SchemaOrg';
+import { BreadcrumbBar } from '@/components/BreadcrumbBar';
 import { HeaderSection } from '@/components/landing/HeaderSection';
 import { FooterSection } from '@/components/landing/FooterSection';
 import { SITE_URL, getCanonical } from '@/config/site';
@@ -148,6 +149,13 @@ export default function SyllabusPage() {
 
         <section className={styles.heroPanel}>
           <div className={styles.heroWrapper}>
+            <BreadcrumbBar
+              items={[
+                { label: 'Home', href: '/' },
+                { label: 'Syllabuses' },
+              ]}
+              backHref="/"
+            />
             <div className={styles.heroBody}>
               <div>
                 <span className={styles.heroEyebrow}>Official syllabus downloads</span>
@@ -190,7 +198,24 @@ export default function SyllabusPage() {
             </div>
 
             {showFilters && (
-              <div className={styles.filterOptions}>
+              <>
+                <div
+                  className={styles.filterBackdrop}
+                  onClick={() => setShowFilters(false)}
+                  aria-hidden="true"
+                />
+                <div className={styles.filterOptions}>
+                  <div className={styles.mobileDrawerHeader}>
+                    <span className={styles.mobileDrawerTitle}>Filter Syllabuses</span>
+                    <button
+                      type="button"
+                      className={styles.mobileDrawerClose}
+                      onClick={() => setShowFilters(false)}
+                      aria-label="Close filters"
+                    >
+                      ✕
+                    </button>
+                  </div>
                 <div className={styles.filterGroup}>
                   <label className={styles.filterLabel}>University</label>
                   <select
@@ -258,8 +283,18 @@ export default function SyllabusPage() {
                 <button className={styles.resetBtn} onClick={handleReset}>
                   Reset filters
                 </button>
-              </div>
+                </div>
+              </>
             )}
+
+            <button
+              type="button"
+              className={styles.mobileFilterFab}
+              onClick={() => setShowFilters(true)}
+            >
+              <FilterList sx={{ fontSize: '1.1rem' }} />
+              Filters
+            </button>
           </div>
         </section>
 

@@ -13,17 +13,19 @@ interface BreadcrumbBarProps {
   items: BreadcrumbItem[];
   backHref?: string;
   backLabel?: string;
+  alwaysUseBackHref?: boolean;
 }
 
 export function BreadcrumbBar({
   items,
   backHref = '/',
   backLabel = 'Back',
+  alwaysUseBackHref = false,
 }: BreadcrumbBarProps) {
   const router = useRouter();
 
   const handleBack = () => {
-    if (typeof window !== 'undefined' && window.history.length > 1) {
+    if (!alwaysUseBackHref && typeof window !== 'undefined' && window.history.length > 1) {
       router.back();
     } else {
       router.push(backHref);

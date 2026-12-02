@@ -8,12 +8,20 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import styles from './browse.module.css';
 import { BreadcrumbSchema } from '@/components/SchemaOrg';
+import { BreadcrumbBar } from '@/components/BreadcrumbBar';
 import { SITE_URL, getCanonical } from '@/config/site';
 import { ArrowBack, Search, FilterList } from '@mui/icons-material';
 import { Notes } from '@/types';
 
 export default function BrowseNotesPage() {
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const q = new URLSearchParams(window.location.search).get('search');
+      if (q) setSearchQuery(q);
+    }
+  }, []);
   const [filterUniversity, setFilterUniversity] = useState('');
   const [filterCourse, setFilterCourse] = useState('');
   const [filterBranch, setFilterBranch] = useState('');
@@ -87,12 +95,15 @@ export default function BrowseNotesPage() {
         {/* Header */}
         <header className={styles.header}>
         <div className={styles.headerContainer}>
+          <BreadcrumbBar
+            items={[
+              { label: 'Home', href: '/' },
+              { label: 'Browse Notes' },
+            ]}
+            backHref="/"
+          />
           <div className={styles.headerCard}>
             <div className={styles.headerContent}>
-              <Link href="/" className={styles.backLink}>
-                <ArrowBack sx={{ fontSize: '1rem', marginRight: '0.25rem', verticalAlign: 'middle' }} style={{ display: 'inline' }} />
-                Back Home
-              </Link>
               <h1 className={styles.title}>Browse Premium Notes</h1>
               <p className={styles.subtitle}>
                 Explore high-quality study resources available for purchase, designed to support confident revision and faster exam prep.
@@ -140,7 +151,24 @@ export default function BrowseNotesPage() {
 
         {/* Filter Options */}
         {showFilters && (
-          <div className={styles.filterOptions}>
+          <>
+            <div
+              className={styles.filterBackdrop}
+              onClick={() => setShowFilters(false)}
+              aria-hidden="true"
+            />
+            <div className={styles.filterOptions}>
+              <div className={styles.mobileDrawerHeader}>
+                <span className={styles.mobileDrawerTitle}>Filter Notes</span>
+                <button
+                  type="button"
+                  className={styles.mobileDrawerClose}
+                  onClick={() => setShowFilters(false)}
+                  aria-label="Close filters"
+                >
+                  ✕
+                </button>
+              </div>
             <div className={styles.filterGroup}>
               <label className={styles.filterLabel}>University</label>
               <select
@@ -229,8 +257,18 @@ export default function BrowseNotesPage() {
             <button className={styles.resetBtn} onClick={handleReset}>
               Reset Filters
             </button>
-          </div>
+            </div>
+          </>
         )}
+
+        <button
+          type="button"
+          className={styles.mobileFilterFab}
+          onClick={() => setShowFilters(true)}
+        >
+          <FilterList sx={{ fontSize: '1.1rem' }} />
+          Filters
+        </button>
       </section>
 
       {/* Content */}

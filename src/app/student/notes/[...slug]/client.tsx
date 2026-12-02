@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import axios from 'axios';
 import { ProductSchema, BreadcrumbSchema } from '@/components/SchemaOrg';
+import { BreadcrumbBar } from '@/components/BreadcrumbBar';
 import { getCanonical, SITE_URL } from '@/config/site';
 import {
   ArrowBack,
@@ -17,6 +18,7 @@ import {
   Error as ErrorIcon,
 } from '@mui/icons-material';
 import BuyNotesButton from '@/components/BuyNotesButton';
+import { HeaderSection } from '@/components/landing/HeaderSection';
 import styles from './notes.module.css';
 
 // Helper function to extract UUID from slug
@@ -310,19 +312,24 @@ export default function NotesDetailClient({
           return items;
         })()}
       />
-      {/* Headerd */}
-      <header className={styles.headerFixed}>
-        <div className={styles.headerContainer}>
-          <Link href="/student/browse" className={styles.backLink}>
-            <ArrowBack sx={{ fontSize: '1rem', marginRight: '0.25rem', verticalAlign: 'middle' }} style={{ display: 'inline' }} />
-            More Notes
-          </Link>
-        </div>
-      </header>
+      <HeaderSection />
 
       {/* Main Content */}
       <div className={styles.mainContent}>
         <div className={styles.container}>
+          <BreadcrumbBar
+            items={[
+              { label: 'Home', href: '/' },
+              { label: 'All Notes', href: '/student/browse' },
+              ...(notes.university ? [{ label: notes.university }] : []),
+              ...(notes.course ? [{ label: notes.course }] : []),
+              ...(notes.subject ? [{ label: notes.subject }] : []),
+              ...(notes.chapter_no ? [{ label: notes.chapter_no }] : []),
+            ]}
+            backHref="/student/browse"
+            backLabel="All Notes"
+            alwaysUseBackHref
+          />
           <div className={styles.card}>
             <div className={styles.gridLayout}>
               {/* Left Column - Image */}
