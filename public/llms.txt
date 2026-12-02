@@ -1,0 +1,22 @@
+# NotesHub
+
+> NotesHub is a curated study notes marketplace and free university syllabus hub for students, featuring verified handwritten PDF notes, exam preparation materials, and instant digital downloads.
+
+NotesHub connects university students with high-quality, exam-focused study notes and official syllabuses. Students can browse notes by university, course, subject, and chapter, preview details, purchase securely via Razorpay (INR), and download PDFs instantly.
+
+## Core Pages
+
+- [Home](https://noteshub.abhishekchoudhary.co.in/): Overview of NotesHub, featured study notes, how it works, and student testimonials.
+- [Browse Study Notes](https://noteshub.abhishekchoudhary.co.in/student/browse): Search and filter verified handwritten PDF notes by university, course, subject, and semester.
+- [Free University Syllabuses](https://noteshub.abhishekchoudhary.co.in/student/syllabus): Browse and download free university syllabuses by university, course, branch, and semester.
+
+## Machine-Readable & Discovery
+
+- [Full LLM Documentation](https://noteshub.abhishekchoudhary.co.in/llms-full.txt): Comprehensive guide to NotesHub's catalog structure, supported courses, purchasing flow, and FAQs.
+- [XML Sitemap](https://noteshub.abhishekchoudhary.co.in/sitemap.xml): Dynamic sitemap of all public pages, study notes, and syllabuses.
+- [Robots.txt](https://noteshub.abhishekchoudhary.co.in/robots.txt): Crawler directives for search engines and AI agents.
+
+## Contact
+
+- Email: notesmarketplace07@gmail.com
+- Location: Vijay Nagar, Indore, Madhya Pradesh 452010, India

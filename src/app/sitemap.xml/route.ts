@@ -65,12 +65,12 @@ export async function GET() {
     xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n';
     xml += '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n';
 
-    // Add static pages
+    // Add static pages (only public, indexable pages)
     const staticPages = [
       { loc: getCanonical('/'), changefreq: 'weekly', priority: 1.0 },
       { loc: getCanonical('/student/browse'), changefreq: 'daily', priority: 0.95 },
       { loc: getCanonical('/student/syllabus'), changefreq: 'daily', priority: 0.9 },
-      { loc: getCanonical('/admin/login'), changefreq: 'monthly', priority: 0.7 },
+      { loc: getCanonical('/faq'), changefreq: 'weekly', priority: 0.85 },
     ];
 
     staticPages.forEach((page) => {

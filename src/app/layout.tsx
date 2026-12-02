@@ -15,6 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: `${SITE_NAME} - Premium Study Notes Marketplace | Buy Notes Online`,
   description: SITE_DESCRIPTION,
   keywords: SITE_KEYWORDS,

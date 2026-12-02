@@ -1,9 +1,10 @@
 import { Metadata } from 'next';
 import React from 'react';
 import { SITE_NAME, OG_IMAGES, getCanonical } from '@/config/site';
+import { CollectionPageSchema, BreadcrumbSchema } from '@/components/SchemaOrg';
 
 export const metadata: Metadata = {
-  title: `Study Notes Marketplace | Buy Handwritten Notes PDF | Handmade Notes | Examination Notes | RGPV Notes${SITE_NAME}`,
+  title: `Study Notes Marketplace | Buy Handwritten Notes PDF | RGPV Notes | ${SITE_NAME}`,
 
   description:
     'Buy and sell high-quality handwritten study notes, PDF notes, engineering notes, B.Tech semester notes, RGPV notes, university notes, exam preparation materials, previous year notes, and study resources. Download verified handwritten notes for better exam preparation.',
@@ -91,5 +92,20 @@ export default function BrowseLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return children;
+  return (
+    <>
+      <CollectionPageSchema
+        name={`Browse Study Notes | ${SITE_NAME}`}
+        description="Browse and buy verified handwritten study notes, PDF notes, and exam preparation materials."
+        url={getCanonical('/student/browse')}
+      />
+      <BreadcrumbSchema
+        items={[
+          { name: 'Home', url: getCanonical('/') },
+          { name: 'Browse Notes', url: getCanonical('/student/browse') },
+        ]}
+      />
+      {children}
+    </>
+  );
 }

@@ -1,6 +1,6 @@
 
 "use client";
-import { SITE_URL, SITE_NAME, OG_IMAGES, CONTACT_INFO, ORGANIZATION, getCanonical } from '@/config/site';
+import { SITE_URL, SITE_NAME, SOCIAL_LINKS, CONTACT_INFO, ORGANIZATION, getCanonical } from '@/config/site';
 export function getHomeSchemaObject() {
   return {
     '@context': 'https://schema.org',
@@ -37,7 +37,7 @@ export function getOrganizationSchemaObject() {
     url: ORGANIZATION.url || SITE_URL,
     logo: ORGANIZATION.logo || `${SITE_URL}/logo.png`,
     description: ORGANIZATION.description || 'Buy premium quality study notes',
-    sameAs: Object.values(CONTACT_INFO).filter(Boolean).slice(0, 3),
+    sameAs: Object.values(SOCIAL_LINKS).filter(Boolean),
     contactPoint: {
       '@type': 'ContactPoint',
       telephone: CONTACT_INFO.phone || ORGANIZATION.phone || '+91-0000000000',
@@ -111,8 +111,7 @@ export function ProductSchema({
       ratingValue: '4.5',
       reviewCount: '100',
     },
-    ...(university && { courseCode: university }),
-    ...(course && { courseCodeValue: course }),
+    ...(university && { category: `${university}${course ? ` - ${course}` : ''}` }),
   };
 
   return (
@@ -141,9 +140,65 @@ export function getProductSchemaObject(props: ProductSchemaProps) {
       availability: 'https://schema.org/InStock',
     },
     aggregateRating: { '@type': 'AggregateRating', ratingValue: '4.5', reviewCount: '100' },
-    ...(university && { courseCode: university }),
-    ...(course && { courseCodeValue: course }),
+    ...(university && { category: `${university}${course ? ` - ${course}` : ''}` }),
   };
+}
+
+interface FAQItem {
+  question: string;
+  answer: string;
+}
+
+export function FAQPageSchema({ faqs }: { faqs: FAQItem[] }) {
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+    />
+  );
+}
+
+export function CollectionPageSchema({
+  name,
+  description,
+  url,
+}: {
+  name: string;
+  description: string;
+  url: string;
+}) {
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name,
+    description,
+    url,
+    isPartOf: {
+      '@type': 'WebSite',
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+    />
+  );
 }
 
 interface BreadcrumbSchemaProps {

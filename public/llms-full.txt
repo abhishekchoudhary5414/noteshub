@@ -1,0 +1,79 @@
+# NotesHub — Full Platform & SEO Reference
+
+> NotesHub is a secure, student-focused digital marketplace for buying verified handwritten study notes (PDF) and downloading free university syllabuses, built with Next.js and Supabase.
+
+Website: https://noteshub.abhishekchoudhary.co.in
+Contact: notesmarketplace07@gmail.com
+Location: Vijay Nagar, Indore, Madhya Pradesh 452010, India
+
+---
+
+## 1. Platform Overview
+
+NotesHub helps college and university students prepare faster and score better by providing:
+- **Verified Handwritten & Typed Study Notes (PDF)**: Organized by University, Course, Subject, and Chapter.
+- **Free University Syllabuses**: Direct, free PDF downloads of official university syllabuses organized by University, Course, Branch, and Semester.
+- **Instant Digital Delivery**: After secure payment via Razorpay (INR), students receive immediate access to download their purchased PDF notes.
+
+## 2. Public URLs & Site Architecture
+
+- `/` — Landing page featuring hero, platform benefits, featured notes, student testimonials, 3-step purchase process, and call-to-action.
+- `/student/browse` — Interactive catalog to search and filter all available study notes.
+- `/student/notes/{university}/{course}/{subject}` — Subject-level note detail page.
+- `/student/notes/{university}/{course}/{subject}/{chapter}` — Chapter-level note detail page with pricing, author, description, and instant buy/download.
+- `/student/syllabus` — Free university syllabus directory with filters for university, course, branch, and semester.
+- `/sitemap.xml` — Dynamically generated XML sitemap listing all public pages, note pages, and syllabus pages.
+- `/robots.txt` — Search engine and AI crawler directives.
+- `/llms.txt` — Concise LLM-friendly site index.
+- `/llms-full.txt` — This comprehensive reference document.
+
+## 3. Popular Academic Categories
+
+- **Universities**: RGPV (Rajiv Gandhi Proudyogiki Vishwavidyalaya) and other Indian universities.
+- **Courses**: B.Tech, Engineering, and undergraduate/postgraduate university programs.
+- **Subjects**: Computer Science, Data Mining, Software Engineering, Computer Graphics, Wireless & Mobile Computing, Engineering Chemistry, and more.
+
+## 4. How Purchasing & Downloads Work
+
+1. **Browse**: Students visit `/student/browse` and filter by university, course, subject, or keyword.
+2. **Inspect**: Each note page displays the title, university, course, subject, chapter, author, description, and price in INR.
+3. **Pay Securely**: Checkout is powered by Razorpay, supporting UPI, cards, netbanking, and wallets.
+4. **Download**: Upon payment verification, the student is redirected to `/student/download` for instant PDF access.
+
+## 5. Frequently Asked Questions (FAQ)
+
+**Q: What format are the study notes in?**
+A: All study notes on NotesHub are delivered as high-quality, readable PDF files suitable for mobile, tablet, and desktop viewing or printing.
+
+**Q: Are university syllabuses free to download?**
+A: Yes. All syllabuses listed on `/student/syllabus` are free to download.
+
+**Q: How quickly do I get my notes after payment?**
+A: Immediately. Once Razorpay confirms your payment, you get instant access to download your PDF notes.
+
+**Q: Which universities are supported?**
+A: NotesHub features notes and syllabuses for RGPV (Rajiv Gandhi Proudyogiki Vishwavidyalaya) and other Indian universities across B.Tech and related engineering/academic courses.
+
+**Q: Are NotesHub study notes aligned with the latest RGPV exam syllabus and unit-wise pattern?**
+A: Yes. Notes are structured according to the official RGPV B.Tech unit-wise syllabus (Units 1 to 5), making it easy to cover exact exam topics without wasting time on out-of-syllabus material.
+
+**Q: Do these notes help with RGPV semester exams, mid-semesters, and backlogs?**
+A: Yes. The handwritten notes focus on high-weightage RGPV exam topics, clear derivations, neat diagrams, and concise definitions—ideal for mid-sem exams, end-sem theory papers, and clearing backlogs.
+
+**Q: Why choose handwritten notes on NotesHub over bulky textbooks for RGPV exams?**
+A: RGPV semester exams reward structured, point-wise answers with diagrams. Handwritten notes distill lengthy textbooks into exam-ready answers, key formulas, and important concepts so you can revise faster.
+
+**Q: Can I use NotesHub for last-minute RGPV exam revision?**
+A: Yes. Because notes are available unit-wise and chapter-wise as instant PDF downloads, students frequently use them for rapid last-minute revision before RGPV theory and practical exams.
+
+**Q: Where can I find the official RGPV syllabus for my branch and semester?**
+A: You can download free RGPV syllabuses directly from `/student/syllabus` by filtering for RGPV, your course (e.g., B.Tech), branch (e.g., CSE, IT, ECE, ME, CE), and semester.
+
+**Q: How can I clear M2 (Engineering Mathematics-II) in RGPV?**
+A: To pass M2 in RGPV, focus on mastering standard problem types, formulas, and step-by-step derivations across Units 1–5 (such as differential equations, vector calculus, and complex variables). Use concise handwritten notes to memorize key formulas, practice solved previous-year RGPV questions, and write neat, step-by-step solutions in the exam to secure full step-marking.
+
+**Q: How can I clear backlogs in RGPV exams?**
+A: Start by downloading the exact RGPV syllabus from `/student/syllabus` and identifying the highest-weightage units. Use unit-wise handwritten notes on NotesHub to cover core definitions, diagrams, and frequently asked derivations instead of reading entire textbooks. Focus on attempting all 5 questions in the paper with clear headings and diagrams to maximize passing marks.
+
+**Q: How can I achieve 9+ CGPA in RGPV?**
+A: Scoring 9+ CGPA in RGPV requires consistent performance in both internal assessments (mid-sem, assignments, practicals) and end-semester theory exams. Prepare unit-wise handwritten notes early, present answers in structured bullet points with neat diagrams and formulas, and revise high-scoring units thoroughly before every exam.

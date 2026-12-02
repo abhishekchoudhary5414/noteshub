@@ -6,6 +6,7 @@ import { FeaturesSection } from '@/components/landing/FeaturesSection';
 import { FeaturedNotesSection } from '@/components/landing/FeaturedNotesSection';
 import { TestimonialSection } from '@/components/landing/TestimonialSection';
 import { ProcessSection } from '@/components/landing/ProcessSection';
+import { FAQSection } from '@/components/landing/FAQSection';
 import { FinalCTASection } from '@/components/landing/FinalCTASection';
 import { FooterSection } from '@/components/landing/FooterSection';
 import styles from './page.module.css';
@@ -19,6 +20,7 @@ export default function Home() {
       <FeaturedNotesSection />
       <TestimonialSection />
       <ProcessSection />
+      <FAQSection />
       <FinalCTASection />
       <FooterSection />
     </main>
