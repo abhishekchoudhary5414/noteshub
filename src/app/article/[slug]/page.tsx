@@ -6,6 +6,8 @@ import { query } from '@/lib/db';
 import { createUrl, SITE_NAME } from '@/config/site';
 import styles from './article-detail.module.css';
 import { BreadcrumbBar } from '@/components/BreadcrumbBar';
+import { HeaderSection } from '@/components/landing/HeaderSection';
+import { FooterSection } from '@/components/landing/FooterSection';
 
 export const revalidate = 300;
 
@@ -56,7 +58,7 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
   const breadcrumbSchema={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:createUrl('/')},{'@type':'ListItem',position:2,name:'Articles',item:createUrl('/article')},{'@type':'ListItem',position:3,name:article.title,item:canonical}]};
   const faqSchema=faqs.length?{'@context':'https://schema.org','@type':'FAQPage',mainEntity:faqs.map((faq:any)=>({'@type':'Question',name:faq.question,acceptedAnswer:{'@type':'Answer',text:faq.answer}}))}:null;
   const toc=content.filter((s:any)=>s.heading);
-  return <main className={styles.main}><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(articleSchema)}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumbSchema)}}/>{faqSchema&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(faqSchema)}}/>}
+  return <><HeaderSection /><main className={styles.main}><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(articleSchema)}}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumbSchema)}}/>{faqSchema&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(faqSchema)}}/>}
     <article className={styles.article}>
       <BreadcrumbBar
         items={[
@@ -81,5 +83,5 @@ export default async function ArticleDetailPage({ params }: { params: Promise<{ 
       {faqs.length>0&&<section className={styles.faqSection}><h2>Frequently Asked Questions</h2>{faqs.map((faq:any,index:number)=><details key={faq.id||index}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}</section>}
       {related.length>0&&<section className={styles.related}><h2>Related Articles</h2><div className={styles.relatedGrid}>{related.map((a:any)=><Link href={`/article/${a.slug}`} key={a.id} className={styles.relatedCard}>{a.featured_image&&<div className={styles.relatedImage}><Image src={a.featured_image} alt={a.title} fill sizes="(max-width: 900px) 100vw, 300px"/></div>}<h3>{a.title}</h3><p>{a.excerpt}</p></Link>)}</div></section>}
       <Link href="/article" className={styles.back}>← Back to all articles</Link>
-    </article></main>;
+    </article></main><FooterSection /></>;
 }

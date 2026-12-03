@@ -529,3 +529,20 @@
     transform: translateX(0) !important;
   }
 }
+
+@media (max-width: 767px) {
+  .nav {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .navOpen {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .whatsappFloat {
+    right: 1rem !important;
+    bottom: 1rem !important;
+  }
+}

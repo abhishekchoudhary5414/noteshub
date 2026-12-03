@@ -212,3 +212,9 @@ textarea::placeholder {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--tertiary);
 }
+
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}

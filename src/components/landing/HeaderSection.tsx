@@ -248,6 +248,28 @@ export function HeaderSection() {
         )}
 
         <nav className={`${styles.nav} ${isMenuOpen ? styles.navOpen : ''}`} aria-label="Primary navigation">
+          <button
+            type="button"
+            onClick={() => setIsMenuOpen(false)}
+            aria-label="Close menu"
+            style={{
+              position: 'absolute',
+              top: '1rem',
+              right: '1rem',
+              width: '36px',
+              height: '36px',
+              borderRadius: '999px',
+              border: '1px solid var(--neutral-200)',
+              background: 'var(--neutral-50)',
+              color: 'var(--primary)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+            }}
+          >
+            <Close fontSize="small" />
+          </button>
           {navLinks.map((item) => (
             <Link
               key={item.label}
