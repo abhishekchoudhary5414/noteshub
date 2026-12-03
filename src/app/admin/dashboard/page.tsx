@@ -49,6 +49,15 @@ import ui from '@/components/admin/AdminUI.module.css';
 
 const COLORS = ['#1E3A5F', '#2A9D8F', '#F4A261', '#6b7280', '#E63946'];
 
+function formatBytes(bytes: number | null | undefined): string {
+  if (bytes === null || bytes === undefined) return 'Unlimited';
+  if (bytes <= 0) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+  const value = bytes / Math.pow(1024, index);
+  return `${value.toFixed(value >= 10 || index === 0 ? 0 : 1)} ${units[index]}`;
+}
+
 const SECTION_TITLES: Record<string, string> = {
   dashboard: 'Dashboard Overview',
   analytics: 'Analytics',
@@ -129,6 +138,8 @@ export default function AdminDashboardPage() {
   const [analyticsLoading, setAnalyticsLoading] = useState(true);
   const [editingNote, setEditingNote] = useState<any>(null);
   const [syllabusDownloads, setSyllabusDownloads] = useState<any[]>([]);
+  const [driveStorage, setDriveStorage] = useState<any>(null);
+  const [driveStorageLoading, setDriveStorageLoading] = useState(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -549,6 +560,17 @@ export default function AdminDashboardPage() {
       setSeoStatus('Failed to save');
     }
   };
+
+  useEffect(() => {
+    if (section === 'settings') {
+      setDriveStorageLoading(true);
+      fetch('/api/admin/drive-storage')
+        .then((res) => res.json())
+        .then((json) => setDriveStorage(json))
+        .catch(() => setDriveStorage({ error: 'Failed to load Google Drive storage' }))
+        .finally(() => setDriveStorageLoading(false));
+    }
+  }, [section]);
 
   return (
     <AdminShell
@@ -1533,6 +1555,8 @@ export default function AdminDashboardPage() {
               </div>
 
               {tableLoading ? (
+               
+               
                 <TableSkeleton rows={6} cols={3} />
               ) : (
                 <>
@@ -1678,19 +1702,51 @@ export default function AdminDashboardPage() {
       )}
 
       {section === 'settings' && (
-        <div className={ui.card}>
-          <div className={ui.cardHeader}><h2 className={ui.cardTitle}>System Integrations</h2></div>
-          <div className={ui.tableWrap}>
-            <table className={ui.table}>
-              <tbody>
-                <tr><td>Database</td><td><span className={ui.badge}>Neon PostgreSQL Connected</span></td></tr>
-                <tr><td>Email Delivery</td><td><span className={ui.badge}>Gmail SMTP (smtp.gmail.com)</span></td></tr>
-                <tr><td>Payments</td><td><span className={ui.badge}>Razorpay Active</span></td></tr>
-                <tr><td>File Storage</td><td><span className={ui.badge}>Google Drive API</span></td></tr>
-              </tbody>
-            </table>
+        <>
+          <div className={ui.card}>
+            <div className={ui.cardHeader}><h2 className={ui.cardTitle}>System Integrations</h2></div>
+            <div className={ui.tableWrap}>
+              <table className={ui.table}>
+                <tbody>
+                  <tr><td>Database</td><td><span className={ui.badge}>Neon PostgreSQL Connected</span></td></tr>
+                  <tr><td>Email Delivery</td><td><span className={ui.badge}>Gmail SMTP (smtp.gmail.com)</span></td></tr>
+                  <tr><td>Payments</td><td><span className={ui.badge}>Razorpay Active</span></td></tr>
+                  <tr><td>File Storage</td><td><span className={ui.badge}>Google Drive API</span></td></tr>
+                  {driveStorage?.account && <tr><td>Drive Account</td><td>{driveStorage.account}</td></tr>}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
+
+          <div className={ui.card}>
+            <div className={ui.cardHeader}><h2 className={ui.cardTitle}>Google Drive Storage</h2></div>
+            {driveStorageLoading ? (
+              <p style={{ padding: '0 1.25rem 1.25rem' }}>Loading storage usage...</p>
+            ) : driveStorage?.error ? (
+              <p style={{ padding: '0 1.25rem 1.25rem', color: 'var(--error)' }}>{driveStorage.error}</p>
+            ) : (
+              <div style={{ padding: '0 1.25rem 1.25rem' }}>
+                <div className={ui.statsGrid}>
+                  <div className={ui.statCard}><div className={ui.statTop}><span>Storage Used</span></div><div className={ui.statValue}>{formatBytes(driveStorage?.usage)}</div></div>
+                  <div className={ui.statCard}><div className={ui.statTop}><span>Storage Left</span></div><div className={ui.statValue}>{formatBytes(driveStorage?.remaining)}</div></div>
+                  <div className={ui.statCard}><div className={ui.statTop}><span>Total Storage</span></div><div className={ui.statValue}>{formatBytes(driveStorage?.limit)}</div></div>
+                </div>
+
+                {typeof driveStorage?.usedPercent === 'number' && (
+                  <>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', fontSize: '0.875rem' }}>
+                      <strong>{driveStorage.usedPercent.toFixed(1)}% used</strong>
+                      <span>{formatBytes(driveStorage?.usageInTrash)} in trash</span>
+                    </div>
+                    <div style={{ height: '10px', background: '#e5e7eb', borderRadius: '999px', overflow: 'hidden' }}>
+                      <div style={{ width: `${driveStorage.usedPercent}%`, height: '100%', background: driveStorage.usedPercent >= 90 ? '#dc2626' : '#2A9D8F', transition: 'width 0.3s' }} />
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </>
       )}
 
       {section === 'profile' && (
