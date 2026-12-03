@@ -1,18 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { db } from '@/lib/db';
 import { Notes } from '@/types';
 
 // Get all notes
 export async function GET(request: NextRequest) {
   try {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('notes')
       .select('*')
       .order('created_at', { ascending: false });
 
     // If table doesn't exist or other error, return empty array
     if (error) {
-      console.warn('Supabase error fetching notes:', error.message);
+      console.warn('Neon error fetching notes:', error.message);
       return NextResponse.json({ data: [] });
     }
 
@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
       updated_at: new Date().toISOString(),
     };
 
-    const { data, error } = await supabase.from('notes').insert([
+    const { data, error } = await db.from('notes').insert([
       {
         ...newNote,
         google_drive_file_id,

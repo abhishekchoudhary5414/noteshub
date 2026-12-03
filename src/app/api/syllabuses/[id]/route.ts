@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase';
+import { db } from '@/lib/db';
 import { deleteFromDrive } from '@/utils/google-drive-syllabus';
 
 function slugify(value: string | undefined): string {
@@ -41,7 +41,7 @@ export async function GET(
     let error = null;
 
     if (isUuid(id)) {
-      const result = await supabaseAdmin
+      const result = await db
         .from('syllabuses')
         .select('*')
         .eq('id', id)
@@ -50,7 +50,7 @@ export async function GET(
       data = result.data;
       error = result.error;
     } else {
-      const result = await supabaseAdmin
+      const result = await db
         .from('syllabuses')
         .select('*');
 
@@ -58,7 +58,7 @@ export async function GET(
         error = result.error;
       } else {
         const normalizedLookup = normalizeForComparison(id);
-        data = result.data?.find((item) => {
+        data = result.data?.find((item: any) => {
           const slug = buildSyllabusSlug(item);
           const normalizedSlug = normalizeForComparison(slug);
           return normalizedSlug === normalizedLookup || slug === id;
@@ -110,7 +110,7 @@ export async function DELETE(
     console.log(`🗑️ Deleting syllabus: ${id}`);
 
     // Get syllabus details before deleting
-    const { data: syllabusData, error: fetchError } = await supabaseAdmin
+    const { data: syllabusData, error: fetchError } = await db
       .from('syllabuses')
       .select('google_drive_file_id')
       .eq('id', id)
@@ -133,14 +133,14 @@ export async function DELETE(
       console.error('⚠️  Warning: Failed to delete from Google Drive, but continuing with database deletion:', driveError);
     }
 
-    // Delete from Supabase
-    const { error: deleteError } = await supabaseAdmin
+    // Delete from Neon
+    const { error: deleteError } = await db
       .from('syllabuses')
       .delete()
       .eq('id', id);
 
     if (deleteError) {
-      console.error('❌ Supabase delete error:', deleteError);
+      console.error('❌ Neon delete error:', deleteError);
       return NextResponse.json(
         { error: `Failed to delete syllabus: ${deleteError.message}` },
         { status: 400 }
@@ -185,8 +185,8 @@ export async function PUT(
 
     console.log(`📝 Updating syllabus: ${id}`);
 
-    // Update in Supabase
-    const { data, error } = await supabaseAdmin
+    // Update in Neon
+    const { data, error } = await db
       .from('syllabuses')
       .update({
         university,
@@ -203,7 +203,7 @@ export async function PUT(
       .single();
 
     if (error) {
-      console.error('❌ Supabase update error:', error);
+      console.error('❌ Neon update error:', error);
       return NextResponse.json(
         { error: `Failed to update syllabus: ${error.message}` },
         { status: 400 }

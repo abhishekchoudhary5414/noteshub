@@ -160,3 +160,30 @@
 .backLink:hover {
   opacity: 0.8;
 }
+
+.passwordWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.passwordInput {
+  padding-right: 2.75rem !important;
+}
+
+.togglePasswordBtn {
+  position: absolute;
+  right: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  padding: 0.25rem;
+}
+
+.togglePasswordBtn:hover {
+  color: var(--primary);
+}

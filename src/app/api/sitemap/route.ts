@@ -1,10 +1,5 @@
-import { createClient } from '@supabase/supabase-js';
+import { db as db } from '@/lib/db';
 import { SITE_URL, getCanonical } from '@/config/site';
-
-const supabaseClient = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL || '',
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
-);
 
 // Helper function to convert string to URL-friendly slug
 function slugify(text: string | undefined): string {
@@ -38,14 +33,14 @@ function buildSyllabusSlug(syllabus: { university?: string; course?: string; bra
 
 export async function GET() {
   try {
-    // Fetch all published notes from Supabase
-    const { data: notes, error: notesError } = await supabaseClient
+    // Fetch all published notes from Neon
+    const { data: notes, error: notesError } = await db
       .from('notes')
       .select('id, title, university, course, subject, chapter_no, created_at, updated_at')
       .order('updated_at', { ascending: false });
 
-    // Fetch all syllabuses from Supabase
-    const { data: syllabuses, error: syllabusesError } = await supabaseClient
+    // Fetch all syllabuses from Neon
+    const { data: syllabuses, error: syllabusesError } = await db
       .from('syllabuses')
       .select('id, title, university, course, branch, semester, created_at, updated_at')
       .order('updated_at', { ascending: false });
@@ -86,7 +81,7 @@ export async function GET() {
 
     // Add dynamic note pages with nested URL structure
     if (notes && notes.length > 0) {
-      notes.forEach((note) => {
+      notes.forEach((note: any) => {
         const university = slugify(note.university);
         const course = slugify(note.course);
         const subject = slugify(note.subject);
@@ -109,7 +104,7 @@ export async function GET() {
 
     // Add dynamic syllabus pages using the actual syllabus download route
     if (syllabuses && syllabuses.length > 0) {
-      syllabuses.forEach((syllabus) => {
+      syllabuses.forEach((syllabus: any) => {
         const slug = buildSyllabusSlug(syllabus);
         if (!syllabus.id || !slug) return;
 

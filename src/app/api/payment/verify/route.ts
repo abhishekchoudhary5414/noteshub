@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
-import { supabase } from '@/lib/supabase';
+import { db } from '@/lib/db';
+import { sendPurchaseEmail } from '@/lib/mailer';
+import { getCanonical } from '@/config/site';
 
 // Verify and confirm payment
 export async function POST(request: NextRequest) {
@@ -28,7 +30,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Get notes info for download URL
-    const { data: noteData, error: noteError } = await supabase
+    const { data: noteData, error: noteError } = await db
       .from('notes')
       .select('*')
       .eq('id', notes_id)
@@ -42,7 +44,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Update purchase record to completed
-    const { data, error } = await supabase
+    const { data: purchaseData, error } = await db
       .from('purchases')
       .update({
         razorpay_payment_id,
@@ -50,10 +52,30 @@ export async function POST(request: NextRequest) {
         download_url: noteData.download_url,
         updated_at: new Date().toISOString(),
       })
-      .eq('razorpay_order_id', razorpay_order_id);
+      .eq('razorpay_order_id', razorpay_order_id)
+      .select('customer_email, customer_name, amount')
+      .single();
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+
+    // Send purchase confirmation email with PDF attachment in background so redirect is immediate
+    if (purchaseData?.customer_email) {
+      void sendPurchaseEmail({
+        to: purchaseData.customer_email,
+        studentName: purchaseData.customer_name,
+        noteTitle: noteData.title,
+        university: noteData.university,
+        course: noteData.course,
+        subject: noteData.subject,
+        amount: purchaseData.amount ?? noteData.discounted_price ?? noteData.price ?? 0,
+        paymentId: razorpay_payment_id,
+        downloadUrl: getCanonical(`/student/download?order_id=${razorpay_order_id}&email=${encodeURIComponent(purchaseData.customer_email)}`),
+        pdfUrl: noteData.download_url,
+      }).catch((emailErr) => {
+        console.error('Failed to send purchase email:', emailErr);
+      });
     }
 
     return NextResponse.json({

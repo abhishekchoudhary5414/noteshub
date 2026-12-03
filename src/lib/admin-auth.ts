@@ -1,4 +1,4 @@
-import { supabase, supabaseAdmin } from './supabase';
+import { db } from './db';
 import bcrypt from 'bcryptjs';
 
 // Register a new admin user (call from a secure endpoint)
@@ -9,7 +9,7 @@ export async function registerAdmin(email: string, password: string) {
     const hashedPassword = await bcrypt.hash(password, salt);
 
     // Insert into admin_users table
-    const { data, error } = await supabaseAdmin
+    const { data, error } = await db
       .from('admin_users')
       .insert([
         {
@@ -35,7 +35,7 @@ export async function registerAdmin(email: string, password: string) {
 export async function verifyAdminLogin(email: string, password: string) {
   try {
     // Fetch admin user
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('admin_users')
       .select('*')
       .eq('email', email)

@@ -223,7 +223,7 @@ export default function SyllabusDashboard() {
               <div className={styles.stats}>
                 <div className={styles.statItem}>
                   <span className={styles.statLabel}>Size:</span>
-                  <span className={styles.statValue}>{syllabus.file_size_mb.toFixed(2)} MB</span>
+                  <span className={styles.statValue}>{Number(syllabus.file_size_mb || 0).toFixed(2)} MB</span>
                 </div>
                 <div className={styles.statItem}>
                   <span className={styles.statLabel}>Downloads:</span>

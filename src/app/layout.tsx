@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { SITE_NAME, SITE_DESCRIPTION, SITE_URL, OG_IMAGES, SITE_KEYWORDS } from '@/config/site';
 import { HomePageSchema, NotesMarketplaceSchema } from '@/components/SchemaOrg';
+import { PageViewTracker } from '@/components/PageViewTracker';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -81,6 +82,7 @@ export default function RootLayout({
       >
         <HomePageSchema />
         <NotesMarketplaceSchema />
+        <PageViewTracker />
         {children}
       </body>
     </html>

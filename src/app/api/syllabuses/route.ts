@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase';
+import { db } from '@/lib/db';
 import { deleteFromDrive } from '@/utils/google-drive-syllabus';
 
 // GET: Fetch all syllabuses or filter by university/branch/semester
@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
 
     console.log('📋 Fetching syllabuses:', { university, branch, semester });
 
-    let query = supabaseAdmin
+    let query = db
       .from('syllabuses')
       .select('*')
       .eq('is_free', true);
@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
     const { data, error } = await query.order('created_at', { ascending: false });
 
     if (error) {
-      console.error('❌ Supabase fetch error:', error);
+      console.error('❌ Neon fetch error:', error);
       return NextResponse.json(
         { error: `Failed to fetch syllabuses: ${error.message}` },
         { status: 400 }
@@ -80,7 +80,7 @@ export async function DELETE(request: NextRequest) {
     console.log(`🗑️ Deleting syllabus: ${syllabusId}`);
 
     // Get syllabus details before deleting
-    const { data: syllabusData, error: fetchError } = await supabaseAdmin
+    const { data: syllabusData, error: fetchError } = await db
       .from('syllabuses')
       .select('google_drive_file_id')
       .eq('id', syllabusId)
@@ -103,14 +103,14 @@ export async function DELETE(request: NextRequest) {
       console.error('⚠️  Warning: Failed to delete from Google Drive, but continuing with database deletion:', driveError);
     }
 
-    // Delete from Supabase
-    const { error: deleteError } = await supabaseAdmin
+    // Delete from Neon
+    const { error: deleteError } = await db
       .from('syllabuses')
       .delete()
       .eq('id', syllabusId);
 
     if (deleteError) {
-      console.error('❌ Supabase delete error:', deleteError);
+      console.error('❌ Neon delete error:', deleteError);
       return NextResponse.json(
         { error: `Failed to delete syllabus: ${deleteError.message}` },
         { status: 400 }
@@ -149,10 +149,10 @@ export async function PUT(request: NextRequest) {
     if (action === 'increment-downloads') {
       console.log(`⬆️ Incrementing download count for: ${syllabusId}`);
 
-      const { error } = await supabaseAdmin
+      const { error } = await db
         .from('syllabuses')
         .update({ 
-          download_count: supabaseAdmin.rpc('increment_download_count', { syllabus_id: syllabusId }),
+          download_count: db.rpc('increment_download_count', { syllabus_id: syllabusId }),
           updated_at: new Date().toISOString()
         })
         .eq('id', syllabusId);

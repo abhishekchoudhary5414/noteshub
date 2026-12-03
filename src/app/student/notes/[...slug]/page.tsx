@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { Notes as NotesType } from '@/types';
 import { SITE_NAME, OG_IMAGES, getCanonical } from '@/config/site';
-import { supabase } from '@/lib/supabase';
+import { db } from '@/lib/db';
 import NotesDetailClient from './client';
 
 // Helper function to extract UUID from slug
@@ -38,7 +38,7 @@ async function findNoteByDetails(
 
   const [university, course, subject, chapter] = slugArray;
   try {
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('notes')
       .select('*')
       .order('created_at', { ascending: false });
@@ -108,7 +108,7 @@ async function findNoteByDetails(
 
 async function fetchNoteById(id: string): Promise<NotesType | null> {
   try {
-    const { data, error } = await supabase.from('notes').select('*').eq('id', id).maybeSingle();
+    const { data, error } = await db.from('notes').select('*').eq('id', id).maybeSingle();
 
     if (error) {
       console.error('Error fetching note by id for metadata:', error.message);

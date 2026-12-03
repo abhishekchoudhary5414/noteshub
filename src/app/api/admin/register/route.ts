@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase, supabaseAdmin } from '@/lib/supabase';
+import { db } from '@/lib/db';
 import bcrypt from 'bcryptjs';
 
 export async function POST(request: NextRequest) {
@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Check if admin already exists
-    const { data: existingAdmin } = await supabase
+    const { data: existingAdmin } = await db
       .from('admin_users')
       .select('id')
       .eq('email', email)
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
     const hashedPassword = await bcrypt.hash(password, salt);
 
     // Insert new admin user
-    const { data, error } = await supabaseAdmin
+    const { data, error } = await db
       .from('admin_users')
       .insert([
         {

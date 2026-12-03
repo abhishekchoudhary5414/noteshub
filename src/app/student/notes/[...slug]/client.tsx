@@ -222,31 +222,34 @@ export default function NotesDetailClient({
 
   if (loading) {
     return (
-      <div className={styles.skeletonContainer}>
-        <div className={styles.skeletonCard}>
-          <div className={styles.skeletonBackLink}></div>
-          <div className={styles.skeletonGrid}>
-            <div className={styles.skeletonImage}></div>
-            <div className={styles.skeletonDetails}>
-              <div className={styles.skeletonTag}></div>
-              <div className={styles.skeletonLineLarge}></div>
-              <div className={styles.skeletonLineMedium}></div>
-              <div className={styles.skeletonLineSmall}></div>
-              <div className={styles.skeletonMetaGrid}>
-                <div className={styles.skeletonMetaItem}></div>
-                <div className={styles.skeletonMetaItem}></div>
-                <div className={styles.skeletonMetaItem}></div>
+      <main className={styles.main}>
+        <HeaderSection />
+        <div className={styles.mainContent}>
+          <div className={styles.container}>
+            <div className={styles.skeletonBackLink} style={{ width: '100%', height: '48px', borderRadius: '12px', marginBottom: '1.25rem' }} />
+            <div className={styles.card} style={{ padding: '1.75rem' }}>
+              <div className={styles.skeletonTag} style={{ width: '180px', height: '24px', marginBottom: '0.75rem' }} />
+              <div className={styles.skeletonLineLarge} style={{ width: '85%', height: '32px', marginBottom: '0.75rem' }} />
+              <div className={styles.skeletonLineMedium} style={{ width: '100%', height: '16px', marginBottom: '0.45rem' }} />
+              <div className={styles.skeletonLineMedium} style={{ width: '92%', height: '16px', marginBottom: '0.45rem' }} />
+              <div className={styles.skeletonLineSmall} style={{ width: '65%', height: '16px', marginBottom: '1.5rem' }} />
+              <div className={styles.skeletonMetaGrid} style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.85rem', marginBottom: '1.5rem' }}>
+                <div className={styles.skeletonMetaItem} style={{ height: '44px' }} />
+                <div className={styles.skeletonMetaItem} style={{ height: '44px' }} />
+                <div className={styles.skeletonMetaItem} style={{ height: '44px' }} />
+                <div className={styles.skeletonMetaItem} style={{ height: '44px' }} />
+                <div className={styles.skeletonMetaItem} style={{ height: '44px' }} />
               </div>
-              <div className={styles.skeletonInfoGrid}>
-                <div className={styles.skeletonInfoItem}></div>
-                <div className={styles.skeletonInfoItem}></div>
-                <div className={styles.skeletonInfoItem}></div>
+              <div className={styles.skeletonInfoGrid} style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.85rem', marginBottom: '1.5rem' }}>
+                <div className={styles.skeletonInfoItem} style={{ height: '36px' }} />
+                <div className={styles.skeletonInfoItem} style={{ height: '36px' }} />
+                <div className={styles.skeletonInfoItem} style={{ height: '36px' }} />
               </div>
-              <div className={styles.skeletonButton}></div>
+              <div className={styles.skeletonButton} style={{ width: '100%', height: '48px', borderRadius: '999px' }} />
             </div>
           </div>
         </div>
-      </div>
+      </main>
     );
   }
 

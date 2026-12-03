@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase';
+import { query } from '@/lib/db';
 import bcrypt from 'bcryptjs';
 
 export async function POST(request: NextRequest) {
@@ -13,14 +13,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Fetch admin user from database
-    const { data, error } = await supabaseAdmin
-      .from('admin_users')
-      .select('*')
-      .eq('email', email)
-      .single();
+    const normalizedEmail = String(email).trim().toLowerCase();
 
-    if (error || !data) {
+    // Fetch admin user from Neon database
+    const result = await query(
+      'SELECT id, email, password_hash FROM public.admins WHERE LOWER(email) = $1 LIMIT 1',
+      [normalizedEmail]
+    );
+    const data = result.rows[0];
+
+    if (!data) {
       return NextResponse.json(
         { success: false, message: 'Invalid email or password' },
         { status: 401 }

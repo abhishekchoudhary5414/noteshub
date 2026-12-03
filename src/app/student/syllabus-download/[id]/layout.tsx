@@ -1,5 +1,5 @@
 import { Metadata, ResolvingMetadata } from 'next';
-import { supabaseAdmin } from '@/lib/supabase';
+import { db } from '@/lib/db';
 import { OG_IMAGES } from '@/config/site';
 
 function slugify(value: string | undefined): string {
@@ -46,7 +46,7 @@ export async function generateMetadata(
     let error = null;
 
     if (isUuid(id)) {
-      const result = await supabaseAdmin
+      const result = await db
         .from('syllabuses')
         .select('id, title, university, course, branch, semester, description')
         .eq('id', id)
@@ -55,14 +55,14 @@ export async function generateMetadata(
       syllabus = result.data;
       error = result.error;
     } else {
-      const result = await supabaseAdmin
+      const result = await db
         .from('syllabuses')
         .select('id, title, university, course, branch, semester, description');
 
       if (result.error) {
         error = result.error;
       } else {
-        syllabus = result.data?.find((item) => buildSyllabusSlug(item) === id) ?? null;
+        syllabus = result.data?.find((item: any) => buildSyllabusSlug(item) === id) ?? null;
       }
     }
 

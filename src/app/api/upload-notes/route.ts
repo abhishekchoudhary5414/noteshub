@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase';
+import { db } from '@/lib/db';
 import { uploadToDrive } from '@/utils/google-drive';
 
 // Upload notes with PDF file
@@ -99,8 +99,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Store notes in Supabase with actual Google Drive data
-    console.log('💾 Inserting record into Supabase...');
+    // Store notes in Neon with actual Google Drive data
+    console.log('💾 Inserting record into Neon...');
     const noteData = {
       university,
       course,
@@ -119,17 +119,17 @@ export async function POST(request: NextRequest) {
       updated_at: new Date().toISOString(),
     };
 
-    const { data, error } = await supabaseAdmin.from('notes').insert([noteData]).select();
+    const { data, error } = await db.from('notes').insert([noteData]).select();
 
     if (error) {
-      console.error('❌ Supabase insert error:', error);
+      console.error('❌ Neon insert error:', error);
       
       // If table doesn't exist, still return success with the uploaded data
       if (error.message?.includes('relation') || error.message?.includes('table')) {
-        console.warn('⚠️  Supabase table might not exist yet, but file uploaded successfully');
+        console.warn('⚠️  Neon table might not exist yet, but file uploaded successfully');
         return NextResponse.json({ 
           success: true,
-          warning: 'File uploaded to Google Drive successfully. Supabase table may not be created yet.',
+          warning: 'File uploaded to Google Drive successfully. Neon table may not be created yet.',
           google_drive: driveResponse,
           data: noteData
         }, { status: 201 });
@@ -137,12 +137,12 @@ export async function POST(request: NextRequest) {
 
       // For other errors, return the error
       return NextResponse.json({ 
-        error: `Supabase error: ${error.message}`,
+        error: `Neon error: ${error.message}`,
         details: error
       }, { status: 400 });
     }
 
-    console.log('✅ Record inserted into Supabase:', data);
+    console.log('✅ Record inserted into Neon:', data);
 
     return NextResponse.json({ 
       success: true,

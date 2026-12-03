@@ -1,13 +1,8 @@
-import { createClient } from '@supabase/supabase-js';
+import { db as db } from '@/lib/db';
 import { SITE_URL } from '@/config/site';
 import { ALL_FAQS } from '@/data/faqs';
 
 export const revalidate = 3600;
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL || '',
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
-);
 
 function slugify(text?: string): string {
   if (!text) return '';
@@ -20,13 +15,13 @@ function slugify(text?: string): string {
 }
 
 export async function GET() {
-  const { data: notes } = await supabase
+  const { data: notes } = await db
     .from('notes')
     .select('title, university, course, subject, chapter_no, price, author')
     .order('updated_at', { ascending: false })
     .limit(100);
 
-  const { data: syllabuses } = await supabase
+  const { data: syllabuses } = await db
     .from('syllabuses')
     .select('title, university, course, branch, semester')
     .eq('is_free', true)
@@ -34,17 +29,17 @@ export async function GET() {
     .limit(50);
 
   const universities = Array.from(
-    new Set((notes || []).map((n) => n.university).filter(Boolean))
+    new Set((notes || []).map((n: any) => n.university).filter(Boolean))
   );
   const courses = Array.from(
-    new Set((notes || []).map((n) => n.course).filter(Boolean))
+    new Set((notes || []).map((n: any) => n.course).filter(Boolean))
   );
   const subjects = Array.from(
-    new Set((notes || []).map((n) => n.subject).filter(Boolean))
+    new Set((notes || []).map((n: any) => n.subject).filter(Boolean))
   );
 
   const notesCatalog = (notes || [])
-    .map((n) => {
+    .map((n: any) => {
       const u = slugify(n.university);
       const c = slugify(n.course);
       const s = slugify(n.subject);
@@ -58,7 +53,7 @@ export async function GET() {
 
   const syllabusCatalog = (syllabuses || [])
     .map(
-      (s) =>
+      (s: any) =>
         `- **${s.title || `${s.course} ${s.branch} Sem ${s.semester}`}** | ${s.university || 'University'} · ${s.course || ''} · ${s.branch || ''} · Sem ${s.semester || ''} | Free PDF`
     )
     .join('\n');

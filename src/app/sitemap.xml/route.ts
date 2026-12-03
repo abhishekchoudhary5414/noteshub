@@ -1,10 +1,5 @@
-import { createClient } from '@supabase/supabase-js';
+import { db as db } from '@/lib/db';
 import { SITE_URL, getCanonical } from '@/config/site';
-
-const supabaseClient = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL || '',
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
-);
 
 // Helper function to convert string to URL-friendly slug
 function slugify(text: string | undefined): string {
@@ -39,8 +34,8 @@ function buildSyllabusSlug(syllabus: { university?: string; course?: string; bra
 
 export async function GET() {
   try {
-    // Fetch all notes from Supabase
-    const { data: notes, error } = await supabaseClient
+    // Fetch all notes from Neon
+    const { data: notes, error } = await db
       .from('notes')
       .select('id, title, university, course, subject, chapter_no, created_at, updated_at')
       .order('updated_at', { ascending: false });
@@ -51,7 +46,7 @@ export async function GET() {
     }
 
     // Fetch syllabuses
-    const { data: syllabuses } = await supabaseClient
+    const { data: syllabuses } = await db
       .from('syllabuses')
       .select('id, title, university, course, branch, semester, created_at, updated_at')
       .eq('is_free', true)
@@ -84,7 +79,7 @@ export async function GET() {
 
     // Add dynamic note pages using the same slug-based route structure rendered by the app
     if (notes && notes.length > 0) {
-      notes.forEach((note) => {
+      notes.forEach((note: any) => {
         const lastMod = note.updated_at || note.created_at || new Date().toISOString();
         const university = slugify(note.university);
         const course = slugify(note.course);
@@ -111,7 +106,7 @@ export async function GET() {
 
     // Add dynamic syllabus pages
     if (syllabuses && syllabuses.length > 0) {
-      syllabuses.forEach((syllabus) => {
+      syllabuses.forEach((syllabus: any) => {
         const lastMod = syllabus.updated_at || syllabus.created_at || new Date().toISOString();
         const syllabusSlug = buildSyllabusSlug(syllabus);
         if (!syllabus.id || !syllabusSlug) return;

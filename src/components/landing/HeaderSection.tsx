@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Close, Menu, MenuBook, Search, WhatsApp } from '@mui/icons-material';
 import { Notes } from '@/types';
+import { trackWhatsAppClick } from '@/lib/tracking';
 import styles from './HeaderSection.module.css';
 
 const navLinks = [
@@ -11,6 +12,7 @@ const navLinks = [
   { label: 'Download Notes', href: '/student/browse' },
   { label: 'Download Syllabus', href: '/student/syllabus' },
   { label: 'FAQs', href: '/faq' },
+  { label: 'Contact', href: '/contact' },
 ];
 
 function slugify(text?: string): string {
@@ -47,6 +49,7 @@ export function HeaderSection() {
   const message = 'Hello! I want to know more about NotesHub and the available study resources.';
 
   const handleWhatsAppClick = () => {
+    trackWhatsAppClick(phoneNumber, 'floating_button');
     const encodedMessage = encodeURIComponent(message);
     window.open(`https://wa.me/${phoneNumber}?text=${encodedMessage}`, '_blank', 'noopener,noreferrer');
   };

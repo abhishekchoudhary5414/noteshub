@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { db } from '@/lib/db';
 
 function normalizeString(str: string | undefined): string {
   if (!str) return '';
@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
     const subject = searchParams.get('subject') || 'artificial-intelligence';
     const chapter = searchParams.get('chapter') || 'chapter-1';
 
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('notes')
       .select('*');
 

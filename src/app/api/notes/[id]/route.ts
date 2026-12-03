@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { db } from '@/lib/db';
 
 // Get single note by ID
 export async function GET(
@@ -9,7 +9,7 @@ export async function GET(
   try {
     const { id } = await params;
 
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('notes')
       .select('*')
       .eq('id', id)
@@ -55,7 +55,7 @@ export async function PUT(
       updated_at: new Date().toISOString(),
     };
 
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('notes')
       .update(updateData)
       .eq('id', id);
@@ -90,7 +90,7 @@ export async function DELETE(
       );
     }
 
-    const { error } = await supabase.from('notes').delete().eq('id', id);
+    const { error } = await db.from('notes').delete().eq('id', id);
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 400 });

@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import Link from 'next/link';
 import styles from './download.module.css';
+import { BreadcrumbBar } from '@/components/BreadcrumbBar';
 import Loader from '../../../components/Loader';
 import {
   ArrowBack,
@@ -26,11 +27,19 @@ interface Purchase {
 function DownloadContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get('order_id');
-  const email = searchParams.get('email');
+  const emailFromStorage = typeof window !== 'undefined' ? sessionStorage.getItem('nh_checkout_email') : null;
+  const email = searchParams.get('email') || emailFromStorage;
   const [purchase, setPurchase] = useState<Purchase | null>(null);
   const [loading, setLoading] = useState(true);
   const [paymentStatus, setPaymentStatus] = useState<'completed' | 'pending' | 'failed' | null>(null);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [emailTimer, setEmailTimer] = useState(10);
+
+  useEffect(() => {
+    if (!purchase || emailTimer <= 0) return;
+    const t = setTimeout(() => setEmailTimer((prev) => prev - 1), 1000);
+    return () => clearTimeout(t);
+  }, [purchase, emailTimer]);
 
   useEffect(() => {
     const fetchPurchase = async () => {
@@ -66,7 +75,22 @@ function DownloadContent() {
     fetchPurchase();
   }, [email]);
 
-  const handleDownload = async (e: React.MouseEvent<HTMLAnchorElement>) => {
+  useEffect(() => {
+    if (!purchase?.download_url) return;
+    const key = `nh_auto_dl_${purchase.id}`;
+    if (typeof window !== 'undefined' && !sessionStorage.getItem(key)) {
+      sessionStorage.setItem(key, '1');
+      const link = document.createElement('a');
+      link.href = purchase.download_url;
+      link.setAttribute('download', '');
+      link.rel = 'noopener noreferrer';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  }, [purchase]);
+
+  const handleDownload = async () => {
     if (!purchase) return;
     
     try {
@@ -206,6 +230,16 @@ function DownloadContent() {
       {/* Content */}
       <div className={styles.contentWrapper}>
         <div className={styles.contentContainer}>
+          <BreadcrumbBar
+            items={[
+              { label: 'Home', href: '/' },
+              { label: 'All Notes', href: '/student/browse' },
+              { label: 'Download' },
+            ]}
+            backHref="/student/browse"
+            backLabel="View Notes"
+            alwaysUseBackHref
+          />
           <div className={styles.card}>
             {/* Success Icon */}
             <div className={styles.successIcon}>
@@ -227,7 +261,7 @@ function DownloadContent() {
               <div className={styles.downloadSection}>
                 <a
                   href={purchase.download_url}
-                  target="_blank"
+                  download
                   rel="noopener noreferrer"
                   className={styles.downloadBtn}
                   onClick={handleDownload}
@@ -238,6 +272,22 @@ function DownloadContent() {
                 </a>
               </div>
             )}
+
+            {/* Email & Spam Notice with Live Countdown */}
+            <div className={styles.infoBox} style={{ marginBottom: '0.75rem' }}>
+              <p className={styles.infoBgText}>
+                <Info sx={{ fontSize: '1rem', marginRight: '0.5rem', verticalAlign: 'middle' }} style={{ display: 'inline' }} />
+                {emailTimer > 0 ? (
+                  <>
+                    Sending PDF to <strong>{(purchase as any)?.customer_email || 'your email'}</strong>... ({emailTimer}s)
+                  </>
+                ) : (
+                  <>
+                    PDF sent to <strong>{(purchase as any)?.customer_email || 'your registered email'}</strong>! If you don&apos;t see it in your inbox, please check your <strong>Spam / Junk</strong> folder.
+                  </>
+                )}
+              </p>
+            </div>
 
             {/* Info Box */}
             <div className={styles.infoBox}>

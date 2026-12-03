@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import razorpay from '@/lib/razorpay';
-import { supabase } from '@/lib/supabase';
+import { db } from '@/lib/db';
 
 // Create Razorpay order
 export async function POST(request: NextRequest) {
@@ -20,8 +20,8 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // Store purchase record in Supabase with pending status
-    const { data, error } = await supabase.from('purchases').insert([
+    // Store purchase record in Neon with pending status
+    const { data, error } = await db.from('purchases').insert([
       {
         notes_id,
         customer_email,

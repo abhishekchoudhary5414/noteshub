@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { db } from '@/lib/db';
 
 export async function POST(request: NextRequest) {
   try {
@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
       },
     ];
 
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('notes')
       .insert(sampleNotes)
       .select();
