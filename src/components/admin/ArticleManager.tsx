@@ -183,10 +183,38 @@ export default function ArticleManager() {
                 <div className={ui.sectionTop}><strong>Section {index+1}</strong><div className={ui.sectionActions}><button type="button" className={ui.btnSecondary} disabled={index===0} onClick={()=>moveSection(index,-1)}>↑</button><button type="button" className={ui.btnSecondary} disabled={index==(editing.content||[]).length-1} onClick={()=>moveSection(index,1)}>↓</button><button type="button" className={ui.btnSecondary} style={{color:'var(--error)'}} onClick={()=>setEditing((e:any)=>({...e,content:e.content.filter((_:any,i:number)=>i!==index)}))}>Delete</button></div></div>
                 <input className={ui.input} placeholder="Section heading (H2)" value={section.heading||''} onChange={e=>setSection(index,'heading',e.target.value)} />
                 <input className={ui.input} placeholder="Subheading (H3)" value={section.subheading||''} onChange={e=>setSection(index,'subheading',e.target.value)} />
-                <textarea className={ui.input} rows={4} placeholder="Paragraph" value={(section.paragraphs||[''])[0]||''} onChange={e=>setSection(index,'paragraphs',[e.target.value])} />
-                <input className={ui.input} placeholder="Bullet list, comma separated" value={(section.bullets||[]).join(', ')} onChange={e=>setSection(index,'bullets',e.target.value.split(',').map(v=>v.trim()).filter(Boolean))} />
-                <input className={ui.input} placeholder="Numbered list, comma separated" value={(section.numbered||[]).join(', ')} onChange={e=>setSection(index,'numbered',e.target.value.split(',').map(v=>v.trim()).filter(Boolean))} />
-                <textarea className={ui.input} rows={2} placeholder="Important highlighted note" value={section.important||''} onChange={e=>setSection(index,'important',e.target.value)} />
+                <div className={ui.paragraphGroup}>
+                  <div className={ui.paragraphHeader}>
+                    <strong>Paragraphs</strong>
+                    <button type="button" className={ui.btnSecondary} onClick={()=>{
+                      const paragraphs=[...((Array.isArray(section.paragraphs)?section.paragraphs:[section.paragraphs].filter(Boolean))||[]) ,''];
+                      setSection(index,'paragraphs',paragraphs);
+                    }}>+ Add Paragraph</button>
+                  </div>
+                  {(Array.isArray(section.paragraphs)?section.paragraphs:[section.paragraphs].filter(Boolean)).map((paragraph:string,paragraphIndex:number)=><div className={ui.paragraphRow} key={paragraphIndex}>
+                    <textarea className={ui.input} rows={4} placeholder={`Paragraph ${paragraphIndex+1}`} value={paragraph||''} onChange={e=>{
+                      const paragraphs=[...(Array.isArray(section.paragraphs)?section.paragraphs:[''])];
+                      paragraphs[paragraphIndex]=e.target.value;
+                      setSection(index,'paragraphs',paragraphs);
+                    }} />
+                    <div className={ui.paragraphActions}>
+                      <button type="button" className={ui.btnSecondary} disabled={paragraphIndex===0} onClick={()=>{
+                        const paragraphs=[...(Array.isArray(section.paragraphs)?section.paragraphs:[''])];
+                        [paragraphs[paragraphIndex],paragraphs[paragraphIndex-1]]=[paragraphs[paragraphIndex-1],paragraphs[paragraphIndex]];
+                        setSection(index,'paragraphs',paragraphs);
+                      }}>↑</button>
+                      <button type="button" className={ui.btnSecondary} disabled={paragraphIndex===section.paragraphs.length-1} onClick={()=>{
+                        const paragraphs=[...(Array.isArray(section.paragraphs)?section.paragraphs:[''])];
+                        [paragraphs[paragraphIndex],paragraphs[paragraphIndex+1]]=[paragraphs[paragraphIndex+1],paragraphs[paragraphIndex]];
+                        setSection(index,'paragraphs',paragraphs);
+                      }}>↓</button>
+                      <button type="button" className={ui.btnSecondary} style={{color:'var(--error)'}} onClick={()=>{
+                        const paragraphs=(Array.isArray(section.paragraphs)?section.paragraphs:['']).filter((_:string,i:number)=>i!==paragraphIndex);
+                        setSection(index,'paragraphs',paragraphs.length?paragraphs:['']);
+                      }}>Delete</button>
+                    </div>
+                  </div>)}
+                </div>
               </div>)}
             </div>
 
@@ -416,12 +444,6 @@ export default function ArticleManager() {
       {articles.length === 0 && (
         <div style={{padding:'2rem',textAlign:'center',color:'var(--text-light)'}}>No articles found.</div>
       )}
-
-      <div style={{display:'flex',justifyContent:'space-between',padding:'1rem'}}>
-        <button type="button" className={ui.btnSecondary} disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</button>
-        <span>Page {page}</span>
-        <button type="button" className={ui.btnSecondary} disabled={page * pagination.limit >= pagination.total} onClick={() => setPage((p) => p + 1)}>Next</button>
-      </div>
 
       <div className={ui.paginationBar}>
         <button type="button" className={ui.btnSecondary} disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</button>
