@@ -3,8 +3,21 @@ import { query } from '@/lib/db';
 
 const ALLOWED_CATEGORIES = ['university', 'course', 'branch', 'semester', 'subject', 'chapter'] as const;
 
+async function ensureConfigTable() {
+  await query(`
+    CREATE TABLE IF NOT EXISTS public.academic_config (
+      id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      category TEXT NOT NULL,
+      value TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE (category, value)
+    )
+  `);
+}
+
 export async function GET() {
   try {
+    await ensureConfigTable();
     const res = await query('SELECT * FROM public.academic_config ORDER BY category ASC, value ASC');
     const grouped: Record<string, string[]> = {
       university: [],
@@ -15,9 +28,7 @@ export async function GET() {
       chapter: [],
     };
     for (const row of res.rows) {
-      if (grouped[row.category]) {
-        grouped[row.category].push(row.value);
-      }
+      if (grouped[row.category]) grouped[row.category].push(row.value);
     }
     return NextResponse.json({ success: true, data: res.rows, grouped });
   } catch (error) {
@@ -33,6 +44,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    await ensureConfigTable();
     const { category, value } = await request.json();
     const cleanCat = String(category || '').trim().toLowerCase();
     const cleanVal = String(value || '').trim();
@@ -63,6 +75,7 @@ export async function DELETE(request: NextRequest) {
   }
 
   try {
+    await ensureConfigTable();
     const { id } = await request.json();
     if (!id) {
       return NextResponse.json({ error: 'ID is required' }, { status: 400 });

@@ -39,45 +39,28 @@ export default function UploadNotesForm({ onSuccess }: UploadNotesFormProps) {
     branches: [] as string[],
     semesters: [] as string[],
     subjects: [] as string[],
+    chapters: [] as string[],
   });
 
-  // Default options
-  const defaultSubjects = ['Operating System', 'Data Structures', 'Analysis Design & Algorithm', 'Computer Network'];
-  const defaultSemesters = ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5', 'Sem 6', 'Sem 7', 'Sem 8'];
-
-  // Load saved options from localStorage on mount
+  // Load academic config options from the database on mount
   useEffect(() => {
-    const savedOptions = localStorage.getItem('notesFormOptions');
-    if (savedOptions) {
-      try {
-        const parsed = JSON.parse(savedOptions) as {
-          universities?: string[];
-          courses?: string[];
-          branches?: string[];
-          semesters?: string[];
-          subjects?: string[];
-        };
+    let active = true;
+    fetch('/api/admin/config')
+      .then((res) => res.json())
+      .then((json) => {
+        if (!active) return;
+        const grouped = json?.grouped || {};
         setDropdownOptions({
-          universities: [...new Set(parsed.universities || [])] as string[],
-          courses: [...new Set(parsed.courses || [])] as string[],
-          branches: [...new Set(parsed.branches || [])] as string[],
-          semesters: [...new Set([...defaultSemesters])] as string[],
-          subjects: [...new Set([...defaultSubjects, ...(parsed.subjects || [])])] as string[],
+          universities: grouped.university || [],
+          courses: grouped.course || [],
+          branches: grouped.branch || [],
+          semesters: grouped.semester || [],
+          subjects: grouped.subject || [],
+          chapters: grouped.chapter || [],
         });
-      } catch (e) {
-        console.error('Error loading saved options:', e);
-        setDropdownOptions(prev => ({
-          ...prev,
-          subjects: defaultSubjects,
-        }));
-      }
-    } else {
-      setDropdownOptions(prev => ({
-        ...prev,
-        subjects: defaultSubjects,
-        semesters: defaultSemesters,
-      }));
-    }
+      })
+      .catch((error) => console.error('Error loading dropdown config:', error));
+    return () => { active = false; };
   }, []);
 
   const handleChange = (
@@ -114,18 +97,6 @@ export default function UploadNotesForm({ onSuccess }: UploadNotesFormProps) {
       alert('Please fill in all fields');
       return;
     }
-
-    // Save form options to localStorage for future dropdowns
-    const savedOptions = localStorage.getItem('notesFormOptions');
-    const currentOptions = savedOptions ? JSON.parse(savedOptions) : {};
-    const updatedOptions = {
-      universities: [...new Set([...(currentOptions.universities || []), formData.university])],
-      courses: [...new Set([...(currentOptions.courses || []), formData.course])],
-      branches: [...new Set([...(currentOptions.branches || []), formData.branch])],
-      semesters: [...new Set([...(currentOptions.semesters || []), formData.semester])],
-      subjects: [...new Set([...(currentOptions.subjects || []), formData.subject])],
-    };
-    localStorage.setItem('notesFormOptions', JSON.stringify(updatedOptions));
 
     setLoading(true);
 
@@ -235,21 +206,10 @@ export default function UploadNotesForm({ onSuccess }: UploadNotesFormProps) {
           <label className={styles.label}>
             University Name *
           </label>
-          <input
-            className={styles.input}
-            type="text"
-            name="university"
-            list="university-list"
-            placeholder="Type or select university..."
-            value={formData.university}
-            onChange={handleChange}
-            required
-          />
-          <datalist id="university-list">
-            {dropdownOptions.universities.map((uni) => (
-              <option key={uni} value={uni} />
-            ))}
-          </datalist>
+          <select className={styles.select} name="university" value={formData.university} onChange={handleChange} required>
+            <option value="">Select University</option>
+            {dropdownOptions.universities.map((uni) => <option key={uni} value={uni}>{uni}</option>)}
+          </select>
         </div>
 
         {/* Course */}
@@ -257,21 +217,10 @@ export default function UploadNotesForm({ onSuccess }: UploadNotesFormProps) {
           <label className={styles.label}>
             Course *
           </label>
-          <input
-            className={styles.input}
-            type="text"
-            name="course"
-            list="course-list"
-            placeholder="Type or select course..."
-            value={formData.course}
-            onChange={handleChange}
-            required
-          />
-          <datalist id="course-list">
-            {dropdownOptions.courses.map((course) => (
-              <option key={course} value={course} />
-            ))}
-          </datalist>
+          <select className={styles.select} name="course" value={formData.course} onChange={handleChange} required>
+            <option value="">Select Course</option>
+            {dropdownOptions.courses.map((course) => <option key={course} value={course}>{course}</option>)}
+          </select>
         </div>
 
         {/* Branch */}
@@ -279,21 +228,10 @@ export default function UploadNotesForm({ onSuccess }: UploadNotesFormProps) {
           <label className={styles.label}>
             Branch *
           </label>
-          <input
-            className={styles.input}
-            type="text"
-            name="branch"
-            list="branch-list"
-            placeholder="Type or select branch..."
-            value={formData.branch}
-            onChange={handleChange}
-            required
-          />
-          <datalist id="branch-list">
-            {dropdownOptions.branches.map((branch) => (
-              <option key={branch} value={branch} />
-            ))}
-          </datalist>
+          <select className={styles.select} name="branch" value={formData.branch} onChange={handleChange} required>
+            <option value="">Select Branch</option>
+            {dropdownOptions.branches.map((branch) => <option key={branch} value={branch}>{branch}</option>)}
+          </select>
         </div>
 
         {/* Semester */}
@@ -301,17 +239,9 @@ export default function UploadNotesForm({ onSuccess }: UploadNotesFormProps) {
           <label className={styles.label}>
             Semester *
           </label>
-          <select
-            className={styles.select}
-            name="semester"
-            value={formData.semester}
-            onChange={handleChange}
-            required
-          >
+          <select className={styles.select} name="semester" value={formData.semester} onChange={handleChange} required>
             <option value="">Select Semester</option>
-            {dropdownOptions.semesters.map((sem) => (
-              <option key={sem} value={sem}>{sem}</option>
-            ))}
+            {dropdownOptions.semesters.map((sem) => <option key={sem} value={sem}>{sem}</option>)}
           </select>
         </div>
 
@@ -320,21 +250,10 @@ export default function UploadNotesForm({ onSuccess }: UploadNotesFormProps) {
           <label className={styles.label}>
             Subject *
           </label>
-          <input
-            className={styles.input}
-            type="text"
-            name="subject"
-            list="subject-list"
-            placeholder="Type or select subject..."
-            value={formData.subject}
-            onChange={handleChange}
-            required
-          />
-          <datalist id="subject-list">
-            {dropdownOptions.subjects.map((sub) => (
-              <option key={sub} value={sub} />
-            ))}
-          </datalist>
+          <select className={styles.select} name="subject" value={formData.subject} onChange={handleChange} required>
+            <option value="">Select Subject</option>
+            {dropdownOptions.subjects.map((subject) => <option key={subject} value={subject}>{subject}</option>)}
+          </select>
         </div>
 
         {/* Chapter No */}
@@ -342,15 +261,10 @@ export default function UploadNotesForm({ onSuccess }: UploadNotesFormProps) {
           <label className={styles.label}>
             Chapter Number *
           </label>
-          <input
-            className={styles.input}
-            type="text"
-            name="chapter_no"
-            placeholder="e.g., Chapter 1"
-            value={formData.chapter_no}
-            onChange={handleChange}
-            required
-          />
+          <select className={styles.select} name="chapter_no" value={formData.chapter_no} onChange={handleChange} required>
+            <option value="">Select Chapter</option>
+            {dropdownOptions.chapters.map((chapter) => <option key={chapter} value={chapter}>{chapter}</option>)}
+          </select>
         </div>
 
         {/* Title */}

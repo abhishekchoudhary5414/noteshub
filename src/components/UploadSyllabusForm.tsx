@@ -27,7 +27,7 @@ export default function UploadSyllabusForm({ onSuccess }: UploadSyllabusFormProp
   });
   const [file, setFile] = useState<File | null>(null);
 
-  // Dropdown options for previously entered values
+  // Dropdown options from admin academic config
   const [dropdownOptions, setDropdownOptions] = useState({
     universities: [] as string[],
     courses: [] as string[],
@@ -35,39 +35,22 @@ export default function UploadSyllabusForm({ onSuccess }: UploadSyllabusFormProp
     semesters: [] as string[],
   });
 
-  // Default semesters
-  const defaultSemesters = ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5', 'Sem 6', 'Sem 7', 'Sem 8'];
-
-  // Load saved options from localStorage on mount
   useEffect(() => {
-    const savedOptions = localStorage.getItem('syllabusFormOptions');
-    if (savedOptions) {
-      try {
-        const parsed = JSON.parse(savedOptions) as {
-          universities?: string[];
-          courses?: string[];
-          branches?: string[];
-          semesters?: string[];
-        };
+    let active = true;
+    fetch('/api/admin/config')
+      .then((res) => res.json())
+      .then((json) => {
+        if (!active) return;
+        const grouped = json?.grouped || {};
         setDropdownOptions({
-          universities: [...new Set(parsed.universities || [])] as string[],
-          courses: [...new Set(parsed.courses || [])] as string[],
-          branches: [...new Set(parsed.branches || [])] as string[],
-          semesters: [...new Set([...defaultSemesters])] as string[],
+          universities: grouped.university || [],
+          courses: grouped.course || [],
+          branches: grouped.branch || [],
+          semesters: grouped.semester || [],
         });
-      } catch (e) {
-        console.error('Error loading saved options:', e);
-        setDropdownOptions(prev => ({
-          ...prev,
-          semesters: defaultSemesters,
-        }));
-      }
-    } else {
-      setDropdownOptions(prev => ({
-        ...prev,
-        semesters: defaultSemesters,
-      }));
-    }
+      })
+      .catch((error) => console.error('Error loading dropdown config:', error));
+    return () => { active = false; };
   }, []);
 
   const handleChange = (
@@ -103,17 +86,6 @@ export default function UploadSyllabusForm({ onSuccess }: UploadSyllabusFormProp
       alert('Please select a PDF file');
       return;
     }
-
-    // Save form options to localStorage for future dropdowns
-    const savedOptions = localStorage.getItem('syllabusFormOptions');
-    const currentOptions = savedOptions ? JSON.parse(savedOptions) : {};
-    const updatedOptions = {
-      universities: [...new Set([...(currentOptions.universities || []), formData.university])],
-      courses: [...new Set([...(currentOptions.courses || []), formData.course])],
-      branches: [...new Set([...(currentOptions.branches || []), formData.branch])],
-      semesters: [...new Set([...(currentOptions.semesters || []), formData.semester])],
-    };
-    localStorage.setItem('syllabusFormOptions', JSON.stringify(updatedOptions));
 
     setLoading(true);
 
@@ -181,79 +153,36 @@ export default function UploadSyllabusForm({ onSuccess }: UploadSyllabusFormProp
         {/* University */}
         <div className={styles.formGroup}>
           <label className={styles.label}>University</label>
-          <input
-            type="text"
-            name="university"
-            value={formData.university}
-            onChange={handleChange}
-            placeholder="e.g., DTU, VIT, IIT"
-            list="universities"
-            className={styles.input}
-            required
-          />
-          <datalist id="universities">
-            {dropdownOptions.universities.map((uni) => (
-              <option key={uni} value={uni} />
-            ))}
-          </datalist>
+          <select name="university" value={formData.university} onChange={handleChange} className={styles.select} required>
+            <option value="">Select University</option>
+            {dropdownOptions.universities.map((uni) => <option key={uni} value={uni}>{uni}</option>)}
+          </select>
         </div>
 
         {/* Course */}
         <div className={styles.formGroup}>
           <label className={styles.label}>Course Name</label>
-          <input
-            type="text"
-            name="course"
-            value={formData.course}
-            onChange={handleChange}
-            placeholder="e.g., B.Tech, B.Sc, M.Tech"
-            list="courses"
-            className={styles.input}
-            required
-          />
-          <datalist id="courses">
-            {dropdownOptions.courses.map((course) => (
-              <option key={course} value={course} />
-            ))}
-          </datalist>
+          <select name="course" value={formData.course} onChange={handleChange} className={styles.select} required>
+            <option value="">Select Course</option>
+            {dropdownOptions.courses.map((course) => <option key={course} value={course}>{course}</option>)}
+          </select>
         </div>
 
         {/* Branch */}
         <div className={styles.formGroup}>
           <label className={styles.label}>Branch</label>
-          <input
-            type="text"
-            name="branch"
-            value={formData.branch}
-            onChange={handleChange}
-            placeholder="e.g., CSE, ECE, ME"
-            list="branches"
-            className={styles.input}
-            required
-          />
-          <datalist id="branches">
-            {dropdownOptions.branches.map((branch) => (
-              <option key={branch} value={branch} />
-            ))}
-          </datalist>
+          <select name="branch" value={formData.branch} onChange={handleChange} className={styles.select} required>
+            <option value="">Select Branch</option>
+            {dropdownOptions.branches.map((branch) => <option key={branch} value={branch}>{branch}</option>)}
+          </select>
         </div>
 
         {/* Semester */}
         <div className={styles.formGroup}>
           <label className={styles.label}>Semester</label>
-          <select
-            name="semester"
-            value={formData.semester}
-            onChange={handleChange}
-            className={styles.select}
-            required
-          >
+          <select name="semester" value={formData.semester} onChange={handleChange} className={styles.select} required>
             <option value="">Select Semester</option>
-            {dropdownOptions.semesters.map((sem) => (
-              <option key={sem} value={sem}>
-                {sem}
-              </option>
-            ))}
+            {dropdownOptions.semesters.map((sem) => <option key={sem} value={sem}>{sem}</option>)}
           </select>
         </div>
 

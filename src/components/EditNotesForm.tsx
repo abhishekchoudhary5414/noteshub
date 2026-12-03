@@ -41,19 +41,20 @@ export default function EditNotesForm({ noteId, onSuccess }: EditNotesFormProps)
     branches: [] as string[],
     semesters: [] as string[],
     subjects: [] as string[],
+    chapters: [] as string[],
   });
 
-  const defaultSubjects = ['Operating System', 'Data Structures', 'Analysis Design & Algorithm', 'Computer Network'];
-  const defaultSemesters = ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5', 'Sem 6', 'Sem 7', 'Sem 8'];
-
-  // Load note data and saved options
+  // Load note data and centralized academic config
   useEffect(() => {
     const loadData = async () => {
       try {
-        // Fetch the note
-        const response = await axios.get(`/api/notes/${noteId}`);
-        const note = response.data.data;
-        
+        const [noteResponse, configResponse] = await Promise.all([
+          axios.get(`/api/notes/${noteId}`),
+          axios.get('/api/admin/config'),
+        ]);
+        const note = noteResponse.data.data;
+        const grouped = configResponse.data?.grouped || {};
+
         setFormData({
           university: note.university || '',
           course: note.course || '',
@@ -68,41 +69,16 @@ export default function EditNotesForm({ noteId, onSuccess }: EditNotesFormProps)
           author: note.author || '',
         });
 
-        // Load saved options
-        const savedOptions = localStorage.getItem('notesFormOptions');
-        if (savedOptions) {
-          try {
-            const parsed = JSON.parse(savedOptions) as {
-              universities?: string[];
-              courses?: string[];
-              branches?: string[];
-              semesters?: string[];
-              subjects?: string[];
-            };
-            setDropdownOptions({
-              universities: [...new Set(parsed.universities || [])] as string[],
-              courses: [...new Set(parsed.courses || [])] as string[],
-              branches: [...new Set(parsed.branches || [])] as string[],
-              semesters: [...new Set(parsed.semesters || [])] as string[],
-              subjects: [...new Set([...defaultSubjects, ...(parsed.subjects || [])])] as string[],
-            });
-          } catch (e) {
-            console.error('Error loading saved options:', e);
-            setDropdownOptions(prev => ({
-              ...prev,
-              subjects: defaultSubjects,
-              semesters: defaultSemesters,
-            }));
-          }
-        } else {
-          setDropdownOptions(prev => ({
-            ...prev,
-            subjects: defaultSubjects,
-            semesters: defaultSemesters,
-          }));
-        }
+        setDropdownOptions({
+          universities: grouped.university || [],
+          courses: grouped.course || [],
+          branches: grouped.branch || [],
+          semesters: grouped.semester || [],
+          subjects: grouped.subject || [],
+          chapters: grouped.chapter || [],
+        });
       } catch (error) {
-        console.error('Error loading note:', error);
+        console.error('Error loading note or config:', error);
         alert('Failed to load note details');
       } finally {
         setLoading(false);
@@ -139,18 +115,6 @@ export default function EditNotesForm({ noteId, onSuccess }: EditNotesFormProps)
       alert('Please fill in all fields');
       return;
     }
-
-    // Save form options to localStorage
-    const savedOptions = localStorage.getItem('notesFormOptions');
-    const currentOptions = savedOptions ? JSON.parse(savedOptions) : {};
-    const updatedOptions = {
-      universities: [...new Set([...(currentOptions.universities || []), formData.university])],
-      courses: [...new Set([...(currentOptions.courses || []), formData.course])],
-      branches: [...new Set([...(currentOptions.branches || []), formData.branch])],
-      semesters: [...new Set([...(currentOptions.semesters || []), formData.semester])],
-      subjects: [...new Set([...(currentOptions.subjects || []), formData.subject])],
-    };
-    localStorage.setItem('notesFormOptions', JSON.stringify(updatedOptions));
 
     setSaving(true);
 
@@ -207,21 +171,18 @@ export default function EditNotesForm({ noteId, onSuccess }: EditNotesFormProps)
           <label className={styles.label}>
             University Name *
           </label>
-          <input
-            className={styles.input}
-            type="text"
+          <select
+            className={styles.select}
             name="university"
-            list="university-list"
-            placeholder="Type or select university..."
             value={formData.university}
             onChange={handleChange}
             required
-          />
-          <datalist id="university-list">
+          >
+            <option value="">Select University</option>
             {dropdownOptions.universities.map((uni) => (
-              <option key={uni} value={uni} />
+              <option key={uni} value={uni}>{uni}</option>
             ))}
-          </datalist>
+          </select>
         </div>
 
         {/* Course */}
@@ -229,21 +190,18 @@ export default function EditNotesForm({ noteId, onSuccess }: EditNotesFormProps)
           <label className={styles.label}>
             Course *
           </label>
-          <input
-            className={styles.input}
-            type="text"
+          <select
+            className={styles.select}
             name="course"
-            list="course-list"
-            placeholder="Type or select course..."
             value={formData.course}
             onChange={handleChange}
             required
-          />
-          <datalist id="course-list">
+          >
+            <option value="">Select Course</option>
             {dropdownOptions.courses.map((course) => (
-              <option key={course} value={course} />
+              <option key={course} value={course}>{course}</option>
             ))}
-          </datalist>
+          </select>
         </div>
 
         {/* Branch */}
@@ -251,21 +209,18 @@ export default function EditNotesForm({ noteId, onSuccess }: EditNotesFormProps)
           <label className={styles.label}>
             Branch *
           </label>
-          <input
-            className={styles.input}
-            type="text"
+          <select
+            className={styles.select}
             name="branch"
-            list="branch-list"
-            placeholder="Type or select branch..."
             value={formData.branch}
             onChange={handleChange}
             required
-          />
-          <datalist id="branch-list">
+          >
+            <option value="">Select Branch</option>
             {dropdownOptions.branches.map((branch) => (
-              <option key={branch} value={branch} />
+              <option key={branch} value={branch}>{branch}</option>
             ))}
-          </datalist>
+          </select>
         </div>
 
         {/* Semester */}
@@ -292,21 +247,18 @@ export default function EditNotesForm({ noteId, onSuccess }: EditNotesFormProps)
           <label className={styles.label}>
             Subject *
           </label>
-          <input
-            className={styles.input}
-            type="text"
+          <select
+            className={styles.select}
             name="subject"
-            list="subject-list"
-            placeholder="Type or select subject..."
             value={formData.subject}
             onChange={handleChange}
             required
-          />
-          <datalist id="subject-list">
-            {dropdownOptions.subjects.map((sub) => (
-              <option key={sub} value={sub} />
+          >
+            <option value="">Select Subject</option>
+            {dropdownOptions.subjects.map((subject) => (
+              <option key={subject} value={subject}>{subject}</option>
             ))}
-          </datalist>
+          </select>
         </div>
 
         {/* Chapter No */}
@@ -314,15 +266,18 @@ export default function EditNotesForm({ noteId, onSuccess }: EditNotesFormProps)
           <label className={styles.label}>
             Chapter Number *
           </label>
-          <input
-            className={styles.input}
-            type="text"
+          <select
+            className={styles.select}
             name="chapter_no"
-            placeholder="e.g., Chapter 1"
             value={formData.chapter_no}
             onChange={handleChange}
             required
-          />
+          >
+            <option value="">Select Chapter</option>
+            {dropdownOptions.chapters.map((chapter) => (
+              <option key={chapter} value={chapter}>{chapter}</option>
+            ))}
+          </select>
         </div>
 
         {/* Title */}
