@@ -19,47 +19,35 @@ if (process.env.GOOGLE_REFRESH_TOKEN) {
 
 const drive = google.drive({ version: 'v3', auth });
 
-async function getOrCreateSubjectFolder(subject: string): Promise<string> {
-  try {
-    console.log(`📁 Looking for folder: ${subject}`);
+export async function getOrCreateDriveFolder(folderName: string, parentFolderId: string = process.env.GOOGLE_DRIVE_FOLDER_ID || ''): Promise<string> {
+  const escapedName = folderName.replace(/'/g, "\\'");
+  const response = await drive.files.list({
+    q: `name='${escapedName}' and mimeType='application/vnd.google-apps.folder' and '${parentFolderId}' in parents and trashed=false`,
+    spaces: 'drive',
+    fields: 'files(id, name)',
+    pageSize: 1,
+  } as any);
 
-    // Search for existing folder
-    const response = await drive.files.list({
-      q: `name='${subject}' and mimeType='application/vnd.google-apps.folder' and '${process.env.GOOGLE_DRIVE_FOLDER_ID}' in parents and trashed=false`,
-      spaces: 'drive',
-      fields: 'files(id, name)',
-      pageSize: 1,
-    } as any);
+  if (response.data.files?.[0]?.id) return response.data.files[0].id;
 
-    if (response.data.files && response.data.files.length > 0) {
-      console.log(`✅ Found existing folder: ${subject}`);
-      return response.data.files[0].id || '';
-    }
+  const created = await drive.files.create({
+    requestBody: {
+      name: folderName,
+      mimeType: 'application/vnd.google-apps.folder',
+      parents: [parentFolderId],
+    },
+    fields: 'id, name',
+  } as any);
 
-    // Create new folder
-    console.log(`🆕 Creating new folder: ${subject}`);
-    const createResponse = await drive.files.create({
-      requestBody: {
-        name: subject,
-        mimeType: 'application/vnd.google-apps.folder',
-        parents: [process.env.GOOGLE_DRIVE_FOLDER_ID || ''],
-      },
-      fields: 'id, name',
-    } as any);
-
-    const folderId = createResponse.data.id || '';
-    console.log(`✅ Created folder: ${subject} (ID: ${folderId})`);
-    return folderId;
-  } catch (error) {
-    console.error('❌ Error managing subject folder:', error);
-    throw new Error(`Failed to get/create subject folder: ${error instanceof Error ? error.message : String(error)}`);
-  }
+  if (!created.data.id) throw new Error(`Failed to create Google Drive folder: ${folderName}`);
+  return created.data.id;
 }
 
 export async function uploadToDrive(
   fileBuffer: Buffer,
   fileName: string,
-  subject: string = 'General'
+  subject: string = 'General',
+  mimeType: string = 'application/pdf'
 ): Promise<GoogleDriveUploadResponse> {
   try {
     // Validate environment variables
@@ -78,7 +66,7 @@ export async function uploadToDrive(
     console.log(`📤 Uploading file to Google Drive: ${fileName} (Subject: ${subject})`);
 
     // Get or create subject folder
-    const subjectFolderId = await getOrCreateSubjectFolder(subject);
+    const subjectFolderId = await getOrCreateDriveFolder(subject);
 
     // Create a readable stream from the buffer
     const bufferStream = Readable.from(fileBuffer);
@@ -89,7 +77,7 @@ export async function uploadToDrive(
     };
 
     const media = {
-      mimeType: 'application/pdf',
+      mimeType: mimeType,
       body: bufferStream,
     };
 
@@ -109,7 +97,15 @@ export async function uploadToDrive(
     }
 
     // Generate direct download link
-    const downloadLink = `https://drive.google.com/uc?export=download&id=${fileId}`;
+    let downloadLink = `https://drive.google.com/uc?export=download&id=${fileId}`;
+    if (mimeType.startsWith('image/')) {
+      await drive.permissions.create({
+        fileId,
+        requestBody: { role: 'reader', type: 'anyone' },
+        supportsAllDrives: true,
+      } as any);
+      downloadLink = `https://drive.google.com/uc?export=view&id=${fileId}`;
+    }
 
     console.log(`✅ File uploaded successfully:`, {
       fileId,

@@ -10,6 +10,7 @@ import { FAQSection } from '@/components/landing/FAQSection';
 import { ContactSection } from '@/components/landing/ContactSection';
 import { FinalCTASection } from '@/components/landing/FinalCTASection';
 import { FooterSection } from '@/components/landing/FooterSection';
+import { LatestArticlesSection } from '@/components/landing/LatestArticlesSection';
 import styles from './page.module.css';
 
 export default function Home() {
@@ -19,6 +20,7 @@ export default function Home() {
       <HeroSection />
       <FeaturesSection />
       <FeaturedNotesSection />
+      <LatestArticlesSection />
       <TestimonialSection />
       <ProcessSection />
       <FAQSection />

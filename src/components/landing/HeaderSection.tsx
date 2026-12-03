@@ -11,6 +11,7 @@ const navLinks = [
   { label: 'Home', href: '/' },
   { label: 'Download Notes', href: '/student/browse' },
   { label: 'Download Syllabus', href: '/student/syllabus' },
+  { label: 'Articles', href: '/article' },
   { label: 'FAQs', href: '/faq' },
   { label: 'Contact', href: '/contact' },
 ];

@@ -504,3 +504,28 @@
   color: var(--primary);
   line-height: 1;
 }
+
+@media (max-width: 767px) {
+  .nav {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: auto !important;
+    width: min(300px, 85vw) !important;
+    height: 100vh !important;
+    background: var(--background) !important;
+    box-shadow: -8px 0 30px rgba(15, 23, 42, 0.18) !important;
+    padding: 4.5rem 1.25rem 2rem !important;
+    z-index: 55 !important;
+    transform: translateX(100%) !important;
+    transition: transform 0.25s ease !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow-y: auto !important;
+  }
+
+  .navOpen {
+    transform: translateX(0) !important;
+  }
+}

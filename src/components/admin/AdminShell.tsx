@@ -69,6 +69,12 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
       { id: 'profile', label: 'Admin Profile', icon: <Person fontSize="small" /> },
     ],
   },
+  {
+    title: 'Articles',
+    items: [
+      { id: 'articles', label: 'Articles', icon: <MenuBook fontSize="small" /> },
+    ],
+  },
 ];
 
 interface AdminShellProps {

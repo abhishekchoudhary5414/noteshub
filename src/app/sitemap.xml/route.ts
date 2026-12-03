@@ -52,6 +52,14 @@ export async function GET() {
       .eq('is_free', true)
       .order('updated_at', { ascending: false });
 
+    // Fetch published articles
+    const { data: articles } = await db
+      .from('articles')
+      .select('slug, updated_at, created_at, published_at')
+      .eq('status', 'published')
+      .eq('robots_index', true)
+      .order('published_at', { ascending: false });
+
     // Base URL (from site config)
     const baseUrl = SITE_URL || 'https://noteshub.abhishekchoudhary.co.in';
 
@@ -66,6 +74,7 @@ export async function GET() {
       { loc: getCanonical('/student/browse'), changefreq: 'daily', priority: 0.95 },
       { loc: getCanonical('/student/syllabus'), changefreq: 'daily', priority: 0.9 },
       { loc: getCanonical('/faq'), changefreq: 'weekly', priority: 0.85 },
+      { loc: getCanonical('/article'), changefreq: 'daily', priority: 0.9 },
     ];
 
     staticPages.forEach((page) => {
@@ -119,6 +128,25 @@ export async function GET() {
         xml += `    <lastmod>${new Date(lastMod).toISOString().split('T')[0]}</lastmod>\n`;
         xml += '    <changefreq>monthly</changefreq>\n';
         xml += '    <priority>0.7</priority>\n';
+        xml += '  </url>\n';
+      });
+    }
+
+    // Add dynamic article pages
+    if (articles && articles.length > 0) {
+      articles.forEach((article: any) => {
+        const lastMod = article.updated_at || article.created_at || new Date().toISOString();
+        const articleSlug = slugify(article.slug);
+        if (!article.slug) return;
+
+        const articleUrl = buildAbsoluteUrl(`/article/${articleSlug}`, baseUrl);
+        if (!articleUrl) return;
+
+        xml += '  <url>\n';
+        xml += `    <loc>${articleUrl}</loc>\n`;
+        xml += `    <lastmod>${new Date(lastMod).toISOString().split('T')[0]}</lastmod>\n`;
+        xml += '    <changefreq>monthly</changefreq>\n';
+        xml += '    <priority>0.6</priority>\n';
         xml += '  </url>\n';
       });
     }

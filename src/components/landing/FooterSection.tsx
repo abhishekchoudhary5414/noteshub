@@ -22,6 +22,7 @@ export function FooterSection() {
               <li><Link href="/" className={styles.link}>Home</Link></li>
               <li><Link href="/student/browse" className={styles.link}>Browse notes</Link></li>
               <li><Link href="/student/syllabus" className={styles.link}>Browse syllabuses</Link></li>
+              <li><Link href="/article" className={styles.link}>Articles</Link></li>
               <li><Link href="/faq" className={styles.link}>FAQs</Link></li>
               <li><Link href="/contact" className={styles.link}>Contact</Link></li>
               <li><Link href="/admin/login" className={styles.link}>Admin</Link></li>

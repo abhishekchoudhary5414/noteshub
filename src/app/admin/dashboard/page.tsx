@@ -45,6 +45,7 @@ import UploadNotesForm from '@/components/UploadNotesForm';
 import EditNotesForm from '@/components/EditNotesForm';
 import UploadSyllabusForm from '@/components/UploadSyllabusForm';
 import SyllabusDashboard from '@/components/SyllabusDashboard';
+import ArticleManager from '@/components/admin/ArticleManager';
 import ui from '@/components/admin/AdminUI.module.css';
 
 const COLORS = ['#1E3A5F', '#2A9D8F', '#F4A261', '#6b7280', '#E63946'];
@@ -78,6 +79,7 @@ const SECTION_TITLES: Record<string, string> = {
   seo: 'SEO Management',
   settings: 'Settings',
   profile: 'Admin Profile',
+  articles: 'Articles',
 };
 
 export default function AdminDashboardPage() {
@@ -1554,7 +1556,7 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
-              {tableLoading ? (
+                           {tableLoading ? (
                
                
                 <TableSkeleton rows={6} cols={3} />
@@ -1747,6 +1749,10 @@ export default function AdminDashboardPage() {
             )}
           </div>
         </>
+      )}
+
+      {section === 'articles' && (
+        <ArticleManager />
       )}
 
       {section === 'profile' && (
