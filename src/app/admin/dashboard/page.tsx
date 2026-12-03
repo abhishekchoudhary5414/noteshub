@@ -267,10 +267,30 @@ export default function AdminDashboardPage() {
       confirmLabel: 'Delete',
       variant: 'danger',
       showCancel: true,
+      loading: false,
       onConfirm: async () => {
-        closeModal();
-        const res = await fetch(`/api/syllabuses/${id}`, { method: 'DELETE' });
-        if (res.ok) loadSyllabuses();
+        setModalState((prev) => ({ ...prev, loading: true }));
+        try {
+          const res = await fetch(`/api/syllabuses/${id}`, { method: 'DELETE' });
+          if (res.ok) {
+            closeModal();
+            loadSyllabuses();
+          } else {
+            const j = await res.json().catch(() => ({}));
+            setModalState({
+              open: true,
+              title: 'Delete Failed',
+              message: j.error || 'Failed to delete syllabus.',
+              confirmLabel: 'OK',
+              variant: 'danger',
+              showCancel: false,
+              loading: false,
+              onConfirm: closeModal,
+            });
+          }
+        } catch {
+          closeModal();
+        }
       },
     });
   };
@@ -325,14 +345,32 @@ export default function AdminDashboardPage() {
       confirmLabel: 'Delete',
       variant: 'danger',
       showCancel: true,
+      loading: false,
       onConfirm: async () => {
-        closeModal();
-        const res = await fetch('/api/admin/delete', {
-          method: 'DELETE',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id }),
-        });
-        if (res.ok) loadNotes();
+        setModalState((prev) => ({ ...prev, loading: true }));
+        try {
+          const res = await fetch(`/api/notes/${id}`, {
+            method: 'DELETE',
+          });
+          if (res.ok) {
+            closeModal();
+            loadNotes();
+          } else {
+            const j = await res.json().catch(() => ({}));
+            setModalState({
+              open: true,
+              title: 'Delete Failed',
+              message: j.error || 'Failed to delete note.',
+              confirmLabel: 'OK',
+              variant: 'danger',
+              showCancel: false,
+              loading: false,
+              onConfirm: closeModal,
+            });
+          }
+        } catch {
+          closeModal();
+        }
       },
     });
   };
@@ -1548,6 +1586,7 @@ export default function AdminDashboardPage() {
         variant={modalState.variant}
         showCancel={modalState.showCancel}
         loading={modalState.loading}
+        loadingLabel={modalState.confirmLabel === 'Delete' ? 'Deleting...' : 'Sending...'}
         onConfirm={modalState.onConfirm}
         onCancel={closeModal}
       />

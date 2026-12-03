@@ -11,6 +11,7 @@ interface ConfirmModalProps {
   variant?: 'danger' | 'primary' | 'info';
   showCancel?: boolean;
   loading?: boolean;
+  loadingLabel?: string;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -24,6 +25,7 @@ export function ConfirmModal({
   variant = 'primary',
   showCancel = true,
   loading = false,
+  loadingLabel = 'Processing...',
   onConfirm,
   onCancel,
 }: ConfirmModalProps) {
@@ -80,7 +82,7 @@ export function ConfirmModal({
             className={ui.btnPrimary}
             style={{ background: confirmBg, opacity: loading ? 0.7 : 1 }}
           >
-            {loading ? 'Sending...' : confirmLabel}
+            {loading ? loadingLabel : confirmLabel}
           </button>
         </div>
       </div>

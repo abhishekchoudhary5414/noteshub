@@ -43,7 +43,8 @@ export async function PUT(
     const body = await request.json();
 
     const adminToken = request.headers.get('authorization');
-    if (!adminToken) {
+    const isAdminCookie = request.cookies.get('isAdminLoggedIn')?.value === 'true';
+    if (!adminToken && !isAdminCookie) {
       return NextResponse.json(
         { error: 'Unauthorized: Admin access required' },
         { status: 401 }
@@ -83,7 +84,8 @@ export async function DELETE(
     const { id } = await params;
 
     const adminToken = request.headers.get('authorization');
-    if (!adminToken) {
+    const isAdminCookie = request.cookies.get('isAdminLoggedIn')?.value === 'true';
+    if (!adminToken && !isAdminCookie) {
       return NextResponse.json(
         { error: 'Unauthorized: Admin access required' },
         { status: 401 }
