@@ -1,6 +1,7 @@
 'use client';
 
 import ui from './AdminUI.module.css';
+import { TableSkeleton } from './TableSkeleton';
 
 import { useEffect, useState } from 'react';
 
@@ -39,8 +40,16 @@ export default function ArticleManager() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [loadingList, setLoadingList] = useState(true);
 
-  const load = () => fetch(`/api/admin/articles?search=${encodeURIComponent(search)}&status=${status}&sort=${sort}&page=${page}&limit=10`).then(r=>r.json()).then(j=>{ setArticles(j.data||[]); setPagination(j.pagination||{total:0,limit:10}); }).catch(()=>{});
+  const load = () => {
+    setLoadingList(true);
+    return fetch(`/api/admin/articles?search=${encodeURIComponent(search)}&status=${status}&sort=${sort}&page=${page}&limit=10`)
+      .then(r => r.json())
+      .then(j => { setArticles(j.data || []); setPagination(j.pagination || { total: 0, limit: 10 }); })
+      .catch(() => {})
+      .finally(() => setLoadingList(false));
+  };
   useEffect(() => { void load(); },[search,status,sort,page]);
 
   const newArticle = () => setEditing({ title:'',slug:'',excerpt:'',featured_image:'',category:'',tags:[],author:'',reading_time:1,content:[emptySection()],faqs:[{question:'',answer:''}],note_ids:[],selected_notes:[],meta_title:'',meta_description:'',focus_keyword:'',canonical_url:'',og_title:'',og_description:'',og_image:'',robots_index:true,status:'draft',published_at:'' });
@@ -368,7 +377,10 @@ export default function ArticleManager() {
         </select>
       </div>
 
-      <div className={ui.tableWrap}>
+      {loadingList ? (
+        <TableSkeleton rows={6} cols={9} />
+      ) : (
+        <div className={ui.tableWrap}>
         <table className={ui.table}>
           <thead>
             <tr>
@@ -401,6 +413,7 @@ export default function ArticleManager() {
           </tbody>
         </table>
       </div>
+      )}
 
       {articles.length === 0 && (
         <div style={{padding:'2rem',textAlign:'center',color:'var(--text-light)'}}>No articles found.</div>
