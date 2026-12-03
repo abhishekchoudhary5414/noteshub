@@ -124,11 +124,11 @@ export default function ArticleManager() {
   };
 
   if(editing) return (
-    <div className={ui.card}>
+    <div className={`${ui.card} ${ui.editorCard}`}>
       <div className={ui.cardHeader}><h2 className={ui.cardTitle}>{editing.id?'Edit Article':'Create Article'}</h2><button type="button" className={ui.btnSecondary} onClick={()=>setEditing(null)}>← Back</button></div>
-      <div style={{padding:'1.25rem',display:'grid',gap:'1.25rem'}}>
+      <div className={ui.editorBody}>
             {message&&<div className={ui.alert}>{message}</div>}
-            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:'1rem'}}>
+            <div className={ui.basicGrid}>
               <label>Article Title<input className={ui.input} value={editing.title||''} onChange={e=>{const title=e.target.value;const toSlug=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');setEditing((x:any)=>{const prevAuto=toSlug(x.title||'');const shouldSyncSlug=!x.slug||x.slug===prevAuto;return {...x,title,slug:shouldSyncSlug?toSlug(title):x.slug,meta_title:(!x.meta_title||x.meta_title===x.title)?title:x.meta_title,og_title:(!x.og_title||x.og_title===x.title)?title:x.og_title};});}} /></label>
               <label>URL Slug<input className={ui.input} value={editing.slug||''} onChange={e=>setField('slug',e.target.value)} /></label>
               <label>Category<input className={ui.input} value={editing.category||''} onChange={e=>setField('category',e.target.value)} /></label>
@@ -179,8 +179,8 @@ export default function ArticleManager() {
             <label>Tags (comma separated)<input className={ui.input} value={(editing.tags||[]).join(', ')} onChange={e=>setField('tags',e.target.value.split(',').map(v=>v.trim()).filter(Boolean))} /></label>
 
             <div><div className={ui.cardHeader}><h3 className={ui.cardTitle}>Article Content</h3><button type="button" className={ui.btnPrimary} onClick={addSection}>+ Add Section</button></div>
-              {(editing.content||[]).map((section:any,index:number)=><div key={section.id||index} style={{border:'1px solid var(--neutral-200)',borderRadius:'12px',padding:'1rem',margin:'0.75rem 0',display:'grid',gap:'0.75rem'}}>
-                <div style={{display:'flex',justifyContent:'space-between',gap:'0.5rem'}}><strong>Section {index+1}</strong><div><button type="button" className={ui.btnSecondary} disabled={index===0} onClick={()=>moveSection(index,-1)}>↑</button> <button type="button" className={ui.btnSecondary} disabled={index==(editing.content||[]).length-1} onClick={()=>moveSection(index,1)}>↓</button> <button type="button" className={ui.btnSecondary} onClick={()=>setEditing((e:any)=>({...e,content:e.content.filter((_:any,i:number)=>i!==index)}))}>Delete</button></div></div>
+              {(editing.content||[]).map((section:any,index:number)=><div key={section.id||index} className={ui.sectionCard}>
+                <div className={ui.sectionTop}><strong>Section {index+1}</strong><div className={ui.sectionActions}><button type="button" className={ui.btnSecondary} disabled={index===0} onClick={()=>moveSection(index,-1)}>↑</button><button type="button" className={ui.btnSecondary} disabled={index==(editing.content||[]).length-1} onClick={()=>moveSection(index,1)}>↓</button><button type="button" className={ui.btnSecondary} style={{color:'var(--error)'}} onClick={()=>setEditing((e:any)=>({...e,content:e.content.filter((_:any,i:number)=>i!==index)}))}>Delete</button></div></div>
                 <input className={ui.input} placeholder="Section heading (H2)" value={section.heading||''} onChange={e=>setSection(index,'heading',e.target.value)} />
                 <input className={ui.input} placeholder="Subheading (H3)" value={section.subheading||''} onChange={e=>setSection(index,'subheading',e.target.value)} />
                 <textarea className={ui.input} rows={4} placeholder="Paragraph" value={(section.paragraphs||[''])[0]||''} onChange={e=>setSection(index,'paragraphs',[e.target.value])} />
@@ -295,9 +295,9 @@ export default function ArticleManager() {
               )}
             </div>
 
-            <div style={{ background: 'var(--neutral-50)', border: '1px solid var(--neutral-200)', borderRadius: '12px', padding: '1.25rem' }}>
+            <div className={ui.seoPanel}>
               <h3 className={ui.cardTitle} style={{ marginBottom: '1rem' }}>SEO Configuration</h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
+              <div className={ui.seoGrid}>
                 <label style={{ display: 'grid', gap: '0.35rem', fontSize: '0.85rem', fontWeight: 600, color: 'var(--primary)' }}>
                   Meta Title
                   <input className={ui.input} value={editing.meta_title || ''} onChange={(e) => setField('meta_title', e.target.value)} />
@@ -334,36 +334,34 @@ export default function ArticleManager() {
                   </select>
                 </label>
               </div>
-              <div style={{ background: 'var(--background)', border: '1px solid var(--neutral-200)', borderRadius: '10px', padding: '0.85rem 1rem', marginTop: '1rem' }}>
+              <div className={ui.seoPreview}>
                 <small style={{ color: '#1a73e8', fontWeight: 600 }}>{editing.meta_title || editing.title || 'Article title'} — NotesHub</small>
-                <div style={{ color: '#4d7c0f', fontSize: '0.82rem', margin: '0.2rem 0' }}>{editing.canonical_url || `https://noteshub.abhishekchoudhary.co.in/article/${editing.slug || 'article-slug'}`}</div>
+                <div style={{ color: '#4d7c0f', fontSize: '0.82rem', margin: '0.2rem 0', overflowWrap: 'anywhere' }}>{editing.canonical_url || `https://noteshub.abhishekchoudhary.co.in/article/${editing.slug || 'article-slug'}`}</div>
                 <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-light)' }}>{editing.meta_description || editing.excerpt || 'Article description preview'}</p>
               </div>
             </div>
 
-            <div style={{display:'flex',gap:'0.75rem',flexWrap:'wrap'}}><button type="button" disabled={saving} className={ui.btnSecondary} onClick={()=>save(false)}>{saving?'Saving...':'Save Draft'}</button><button type="button" disabled={saving} className={ui.btnPrimary} onClick={()=>save(true)}>{editing.status==='published'?'Update Article':'Publish Article'}</button>{editing.status==='published'&&<button type="button" className={ui.btnSecondary} onClick={()=>setField('status','draft')}>Unpublish (save draft)</button>}</div>
+            <div className={ui.saveActions}><button type="button" disabled={saving} className={ui.btnSecondary} onClick={()=>save(false)}>{saving?'Saving...':'Save Draft'}</button><button type="button" disabled={saving} className={ui.btnPrimary} onClick={()=>save(true)}>{editing.status==='published'?'Update Article':'Publish Article'}</button>{editing.status==='published'&&<button type="button" className={ui.btnSecondary} onClick={()=>setField('status','draft')}>Unpublish (save draft)</button>}</div>
       </div>
     </div>
   );
 
   return (
-    <div className={ui.card}>
+    <div className={`${ui.card} ${ui.articleListCard}`}>
       <div className={ui.cardHeader}>
         <h2 className={ui.cardTitle}>Articles ({pagination.total})</h2>
         <button type="button" className={ui.btnPrimary} onClick={newArticle}>+ Create New Article</button>
       </div>
 
-      <div style={{padding:'1rem',display:'flex',gap:'0.75rem',flexWrap:'wrap'}}>
+      <div className={ui.filterBar}>
         <input
-          className={ui.input}
-          style={{maxWidth:'260px'}}
+          className={`${ui.input} ${ui.filterInput}`}
           placeholder="Search articles"
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(1); }}
         />
         <select
-          className={ui.select}
-          style={{maxWidth:'180px'}}
+          className={`${ui.select} ${ui.filterSelect}`}
           value={status}
           onChange={(e) => { setStatus(e.target.value); setPage(1); }}
         >
@@ -371,7 +369,7 @@ export default function ArticleManager() {
           <option value="draft">Draft</option>
           <option value="published">Published</option>
         </select>
-        <select className={ui.select} style={{maxWidth:'180px'}} value={sort} onChange={(e) => setSort(e.target.value)}>
+        <select className={`${ui.select} ${ui.filterSelect}`} value={sort} onChange={(e) => setSort(e.target.value)}>
           <option value="newest">Newest</option>
           <option value="oldest">Oldest</option>
         </select>
@@ -391,16 +389,16 @@ export default function ArticleManager() {
           <tbody>
             {articles.map((article) => (
               <tr key={article.id}>
-                <td>{article.title}</td>
-                <td>{article.featured_image ? '✓' : '—'}</td>
-                <td>{article.slug}</td>
-                <td>{article.category || '—'}</td>
-                <td><span className={ui.badge}>{article.status}</span></td>
-                <td>{article.published_at ? new Date(article.published_at).toLocaleDateString() : '—'}</td>
-                <td>{new Date(article.updated_at).toLocaleDateString()}</td>
-                <td>{article.meta_title && article.meta_description ? 'Ready' : 'Needs work'}</td>
-                <td>
-                  <div style={{display:'flex',gap:'0.35rem',flexWrap:'wrap'}}>
+                <td data-label="Title">{article.title}</td>
+                <td data-label="Image">{article.featured_image ? '✓' : '—'}</td>
+                <td data-label="Slug">{article.slug}</td>
+                <td data-label="Category">{article.category || '—'}</td>
+                <td data-label="Status"><span className={ui.badge}>{article.status}</span></td>
+                <td data-label="Published">{article.published_at ? new Date(article.published_at).toLocaleDateString() : '—'}</td>
+                <td data-label="Updated">{new Date(article.updated_at).toLocaleDateString()}</td>
+                <td data-label="SEO">{article.meta_title && article.meta_description ? 'Ready' : 'Needs work'}</td>
+                <td data-label="Actions">
+                  <div className={ui.articleActions}>
                     <button type="button" className={ui.btnSecondary} onClick={() => edit(article)}>Edit</button>
                     {article.status === 'published' && (
                       <a className={ui.btnSecondary} href={`/article/${article.slug}`} target="_blank" rel="noreferrer">Preview</a>
@@ -420,6 +418,12 @@ export default function ArticleManager() {
       )}
 
       <div style={{display:'flex',justifyContent:'space-between',padding:'1rem'}}>
+        <button type="button" className={ui.btnSecondary} disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</button>
+        <span>Page {page}</span>
+        <button type="button" className={ui.btnSecondary} disabled={page * pagination.limit >= pagination.total} onClick={() => setPage((p) => p + 1)}>Next</button>
+      </div>
+
+      <div className={ui.paginationBar}>
         <button type="button" className={ui.btnSecondary} disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Previous</button>
         <span>Page {page}</span>
         <button type="button" className={ui.btnSecondary} disabled={page * pagination.limit >= pagination.total} onClick={() => setPage((p) => p + 1)}>Next</button>

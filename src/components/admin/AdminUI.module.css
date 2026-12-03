@@ -148,6 +148,28 @@
   color: var(--foreground);
 }
 
+.table td {
+    border: none;
+    padding: 0.35rem 0;
+  }
+
+  .table td:not(:first-child):not([data-label="Actions"]):before {
+    content: attr(data-label) ": ";
+    display: inline;
+    color: var(--text-light);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .table td[data-label="Actions"]:before {
+    content: "Actions";
+    display: block;
+    color: var(--text-light);
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+  }
+
 .badge {
   display: inline-block;
   padding: 0.2rem 0.6rem;
@@ -210,6 +232,164 @@
   .chartsGrid {
     grid-template-columns: 1fr;
   }
+
+  /* Article management */
+  .editorCard,
+  .articleListCard {
+    width: 100%;
+    border-radius: 10px;
+  }
+
+  .cardHeader {
+    align-items: flex-start;
+  }
+
+  .editorBody {
+    display: grid;
+    gap: 1rem;
+    padding: 0.75rem;
+  }
+
+  .basicGrid,
+  .seoGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .sectionCard {
+    padding: 0.75rem;
+    border-radius: 10px;
+  }
+
+  .sectionTop {
+    align-items: flex-start;
+  }
+
+  .sectionActions {
+    width: 100%;
+  }
+
+  .sectionActions .btnSecondary,
+  .sectionActions .btnPrimary,
+  .selectedNoteActions .btnSecondary,
+  .articleActions .btnSecondary,
+  .saveActions .btnPrimary,
+  .saveActions .btnSecondary {
+    min-height: 42px;
+  }
+
+  .sectionActions .btnSecondary {
+    padding: 0.5rem 0.7rem;
+  }
+
+  .filterBar {
+    display: grid;
+    grid-template-columns: 1fr;
+    padding: 0.75rem;
+  }
+
+  .filterInput,
+  .filterSelect {
+    max-width: none;
+  }
+
+  .selectedNoteRow {
+    align-items: flex-start;
+  }
+
+  .selectedNoteActions {
+    justify-content: flex-end;
+  }
+
+  .selectedNoteActions .btnSecondary {
+    padding: 0.45rem 0.65rem;
+  }
+
+  .seoPanel {
+    padding: 0.75rem;
+  }
+
+  .seoPreview {
+    padding: 0.75rem;
+  }
+
+  .saveActions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .saveActions .btnPrimary,
+  .saveActions .btnSecondary {
+    justify-content: center;
+  }
+
+  .paginationBar {
+    padding: 0.75rem;
+  }
+
+  .paginationBar .btnSecondary {
+    padding: 0.5rem 0.65rem;
+  }
+
+  /* Convert article rows into readable cards on phones. */
+  .tableWrap {
+    overflow: visible;
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table tbody {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .table tr {
+    border: 1px solid var(--neutral-200);
+    border-radius: 10px;
+    background: var(--background);
+    padding: 0.75rem;
+  }
+
+  .table td {
+    border: none;
+    padding: 0.35rem 0;
+  }
+
+  .table td:not(:first-child):not([data-label="Actions"]):before {
+    content: attr(data-label) ": ";
+    display: inline;
+    color: var(--text-light);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .table td[data-label="Actions"]:before {
+    content: "Actions";
+    display: block;
+    color: var(--text-light);
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+  }
+
+  .articleActions {
+    margin-top: 0.25rem;
+  }
+
+  .articleActions .btnSecondary {
+    flex: 1;
+    justify-content: center;
+  }
 }
 
 .skeletonBar {
@@ -227,4 +407,13 @@
   100% {
     background-position: -200% 0;
   }
+}
+
+.card,
+.input,
+.textarea,
+.select {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
 }
