@@ -64,6 +64,7 @@ const NAV_GROUPS: Array<{ title: string; items: NavItem[] }> = [
   {
     title: 'System',
     items: [
+      { id: 'config', label: 'Config', icon: <Settings fontSize="small" /> },
       { id: 'settings', label: 'Settings', icon: <Settings fontSize="small" /> },
       { id: 'profile', label: 'Admin Profile', icon: <Person fontSize="small" /> },
     ],

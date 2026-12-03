@@ -65,6 +65,7 @@ const SECTION_TITLES: Record<string, string> = {
   leads: 'Leads & Enquiries',
   contacts: 'Contact Messages',
   notifications: 'Notifications',
+  config: 'Dropdown Config',
   seo: 'SEO Management',
   settings: 'Settings',
   profile: 'Admin Profile',
@@ -118,6 +119,9 @@ export default function AdminDashboardPage() {
   const [contactsSearch, setContactsSearch] = useState('');
   const [contactsPage, setContactsPage] = useState(1);
   const [contactsPageSize, setContactsPageSize] = useState(10);
+  const [configItems, setConfigItems] = useState<any[]>([]);
+  const [configCategory, setConfigCategory] = useState<'university' | 'course' | 'branch' | 'semester' | 'subject' | 'chapter'>('university');
+  const [configValue, setConfigValue] = useState('');
   const [selectedEmails, setSelectedEmails] = useState<string[]>([]);
   const [customSubject, setCustomSubject] = useState('');
   const [customMessage, setCustomMessage] = useState('');
@@ -305,6 +309,44 @@ export default function AdminDashboardPage() {
         .finally(() => setTableLoading(false));
     }
   }, [section]);
+
+  const loadConfig = () => {
+    setTableLoading(true);
+    fetch('/api/admin/config')
+      .then((r) => r.json())
+      .then((json) => setConfigItems(json?.data || []))
+      .catch(() => {})
+      .finally(() => setTableLoading(false));
+  };
+
+  useEffect(() => {
+    if (section === 'config') {
+      loadConfig();
+    }
+  }, [section]);
+
+  const handleAddConfig = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!configValue.trim()) return;
+    const res = await fetch('/api/admin/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ category: configCategory, value: configValue.trim() }),
+    });
+    if (res.ok) {
+      setConfigValue('');
+      loadConfig();
+    }
+  };
+
+  const handleDeleteConfig = async (id: string) => {
+    const res = await fetch('/api/admin/config', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id }),
+    });
+    if (res.ok) loadConfig();
+  };
 
   useEffect(() => {
     if (section === 'contacts') {
@@ -1511,6 +1553,87 @@ export default function AdminDashboardPage() {
                   </div>
                   <Pagination page={notifPage} pageSize={notifPageSize} total={filteredNotifs.length} onPageChange={setNotifPage} onPageSizeChange={setNotifPageSize} />
                 </>
+              )}
+            </div>
+          </>
+        );
+      })()}
+
+      {section === 'config' && (() => {
+        const filteredConfig = configItems.filter((c) => c.category === configCategory);
+        const catLabels: Record<string, string> = {
+          university: 'University Name',
+          course: 'Course',
+          branch: 'Branch',
+          semester: 'Semester',
+          subject: 'Subject',
+          chapter: 'Chapter Number',
+        };
+        return (
+          <>
+            <div className={ui.statsGrid}>
+              <div className={ui.statCard}><div className={ui.statTop}><span>Total Config Options</span></div><div className={ui.statValue}>{configItems.length}</div></div>
+              <div className={ui.statCard}><div className={ui.statTop}><span>{catLabels[configCategory]} Options</span></div><div className={ui.statValue}>{filteredConfig.length}</div></div>
+            </div>
+
+            <div className={ui.card}>
+              <div className={ui.cardHeader}>
+                <h2 className={ui.cardTitle}>Manage Dropdown Options</h2>
+                <div className={ui.filterGroup}>
+                  {(['university', 'course', 'branch', 'semester', 'subject', 'chapter'] as const).map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setConfigCategory(cat)}
+                      className={`${ui.filterBtn} ${configCategory === cat ? ui.filterBtnActive : ''}`}
+                    >
+                      {catLabels[cat]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <form onSubmit={handleAddConfig} style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
+                <input
+                  className={ui.input}
+                  style={{ flex: 1, minWidth: '220px' }}
+                  value={configValue}
+                  onChange={(e) => setConfigValue(e.target.value)}
+                  placeholder={`Add new ${catLabels[configCategory]}...`}
+                  required
+                />
+                <button type="submit" className={ui.btnPrimary}>
+                  + Add {catLabels[configCategory]}
+                </button>
+              </form>
+
+              {tableLoading ? (
+                <TableSkeleton rows={5} cols={3} />
+              ) : (
+                <div className={ui.tableWrap}>
+                  <table className={ui.table}>
+                    <thead><tr><th>Category</th><th>Value</th><th>Action</th></tr></thead>
+                    <tbody>
+                      {filteredConfig.map((item) => (
+                        <tr key={item.id}>
+                          <td><span className={ui.badge}>{catLabels[item.category] || item.category}</span></td>
+                          <td style={{ fontWeight: 600 }}>{item.value}</td>
+                          <td>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteConfig(item.id)}
+                              className={ui.btnSecondary}
+                              style={{ padding: '0.3rem 0.55rem', color: 'var(--error)' }}
+                              title="Delete"
+                            >
+                              <Delete fontSize="small" />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </div>
           </>
